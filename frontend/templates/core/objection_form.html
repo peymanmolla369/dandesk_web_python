@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block page_title %}ثبت اعتراض{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-xl shadow-md p-8">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6">ثبت اعتراض جدید</h3>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">مودی</label>
+                    {{ form.taxpayer }}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">نوع اظهارنامه</label>
+                    <input type="text" name="declaration_type" placeholder="مثال: عملکرد یا ارزش افزوده" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">شناسه اظهارنامه</label>
+                    <input type="number" name="declaration_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">متن اعتراض</label>
+                    <textarea name="text" rows="5" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">وضعیت</label>
+                    {{ form.status }}
+                </div>
+            </div>
+
+            <div class="flex gap-4 justify-end pt-6 border-t">
+                <a href="{% url 'objection_list' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg transition">انصراف</a>
+                <button type="submit" class="bg-primary hover:bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-lg transition shadow">💾 ذخیره</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

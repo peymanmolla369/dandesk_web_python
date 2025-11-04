@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}گزارش حقوق کاربران{% endblock %}
+{% block page_subtitle %}محاسبه و پیگیری حقوق{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-indigo-600 to-blue-600 rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">گزارش حقوق کاربران</h1>
+                    <p class="text-indigo-100 text-sm mt-1">مشاهده و پیگیری حقوق‌های محاسبه‌شده</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'salary_calculate' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    محاسبه حقوق جدید
+                </a>
+                <a href="{% url 'user_commission_list' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    مدیریت کمیسیون‌ها
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-indigo-100 dark:bg-indigo-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کل حقوق‌ها</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ total_salaries }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-green-100 dark:bg-green-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">پرداخت‌شده</p>
+                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ paid_salaries }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-yellow-100 dark:bg-yellow-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">در انتظار</p>
+                    <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ pending_salaries }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Bar Chart - حقوق هر کاربر -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <h4 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 text-center">حقوق هر کاربر</h4>
+            <div class="relative" style="height: 350px;">
+                <canvas id="salaryBarChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Pie Chart - وضعیت پرداخت -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <h4 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 text-center">وضعیت پرداخت حقوق</h4>
+            <div class="relative" style="height: 350px;">
+                <canvas id="salaryStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جستجو</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="نام کاربر..." class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">وضعیت</label>
+                <select name="status" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="">همه</option>
+                    <option value="calculated" {% if request.GET.status == 'calculated' %}selected{% endif %}>محاسبه‌شده</option>
+                    <option value="approved" {% if request.GET.status == 'approved' %}selected{% endif %}>تأیید‌شده</option>
+                    <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>پرداخت‌شده</option>
+                    <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>در انتظار</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition">جستجو</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-800">
+                    <tr>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">کاربر</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">دوره</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">کل کمیسیون</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">کسورات</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">حقوق خالص</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">وضعیت</th>
+                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for salary in salaries %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100 font-medium">{{ salary.user.get_full_name|default:salary.user.username }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ salary.period_start|jalali_date:"%Y/%m/%d" }} - {{ salary.period_end|jalali_date:"%Y/%m/%d" }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100 font-bold">{{ salary.total_commission|floatformat:0|format_number_with_commas }} ریال</td>
+                        <td class="px-6 py-4 text-sm text-red-600 dark:text-red-400">{{ salary.deductions|floatformat:0|format_number_with_commas }} ریال</td>
+                        <td class="px-6 py-4 text-sm text-green-600 dark:text-green-400 font-bold">{{ salary.net_salary|floatformat:0|format_number_with_commas }} ریال</td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if salary.status == 'paid' %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">پرداخت‌شده</span>
+                            {% elif salary.status == 'approved' %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">تأیید‌شده</span>
+                            {% elif salary.status == 'calculated' %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">محاسبه‌شده</span>
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-300">در انتظار</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-center space-x-2 space-x-reverse">
+                            <a href="{% url 'user_salary_detail' salary.pk %}" class="inline-flex items-center p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </a>
+                            <a href="{% url 'user_salary_delete' salary.pk %}" class="inline-flex items-center p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                            حقوقی یافت نشد.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="flex justify-center items-center space-x-2 space-x-reverse">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">قبلی</a>
+        {% endif %}
+        <span class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+            صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">بعدی</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const salariesData = [
+        {% for salary in salaries %}
+        {
+            user: "{{ salary.user.get_full_name|default:salary.user.username|escapejs }}",
+            netSalary: {{ salary.net_salary|default:0 }},
+            status: "{{ salary.status }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    // تابع فرمت اعداد
+    function formatNumber(num) {
+        return new Intl.NumberFormat('fa-IR').format(Math.round(num));
+    }
+
+    if (salariesData.length > 0) {
+        // نمودار میله‌ای - حقوق هر کاربر
+        const barCtx = document.getElementById('salaryBarChart');
+        if (barCtx) {
+            const labels = salariesData.map(d => d.user.length > 12 ? d.user.substring(0, 12) + '...' : d.user);
+            const netSalaries = salariesData.map(d => d.netSalary);
+            
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'حقوق خالص (ریال)',
+                        data: netSalaries,
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                        borderColor: '#6366F1',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return formatNumber(context.parsed.y) + ' ریال';
+                                }
+                            },
+                            rtl: true,
+                            padding: 12
+                        },
+                        animation: {
+                            duration: 2000,
+                            easing: 'easeOutQuart'
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                font: { size: 10, family: 'Vazir' },
+                                maxRotation: 45,
+                                minRotation: 45
+                            },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatNumber(value);
+                                },
+                                font: { size: 10, family: 'Vazir' }
+                            },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // نمودار دایره‌ای - وضعیت پرداخت
+        const pieCtx = document.getElementById('salaryStatusChart');
+        if (pieCtx) {
+            const statusCounts = {
+                paid: salariesData.filter(s => s.status === 'paid').length,
+                approved: salariesData.filter(s => s.status === 'approved').length,
+                calculated: salariesData.filter(s => s.status === 'calculated').length,
+                pending: salariesData.filter(s => s.status === 'pending' || !s.status).length
+            };
+            
+            new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['پرداخت‌شده', 'تأیید‌شده', 'محاسبه‌شده', 'در انتظار'],
+                    datasets: [{
+                        data: [
+                            statusCounts.paid,
+                            statusCounts.approved,
+                            statusCounts.calculated,
+                            statusCounts.pending
+                        ],
+                        backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#6B7280'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                font: { size: 12, family: 'Vazir' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    return label + ': ' + value + ' مورد';
+                                }
+                            },
+                            rtl: true,
+                            padding: 12
+                        },
+                        animation: {
+                            animateRotate: true,
+                            animateScale: true,
+                            duration: 2000,
+                            easing: 'easeOutQuart'
+                        }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock %}
+

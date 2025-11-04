@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block page_title %}اعتراضات{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl shadow-md p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">لیست اعتراضات</h3>
+        <a href="{% url 'objection_create' %}" class="bg-primary hover:bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-lg transition shadow">
+            ➕ ثبت اعتراض جدید
+        </a>
+    </div>
+
+    <div class="mb-6 flex gap-2">
+        <a href="{% url 'objection_list' %}" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if not request.GET.status %}bg-primary{% endif %}">همه</a>
+        <a href="?status=pending" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'pending' %}bg-primary{% endif %}">در انتظار بررسی</a>
+        <a href="?status=reviewing" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'reviewing' %}bg-primary{% endif %}">در حال بررسی</a>
+        <a href="?status=accepted" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'accepted' %}bg-primary{% endif %}">پذیرفته شده</a>
+        <a href="?status=rejected" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'rejected' %}bg-primary{% endif %}">رد شده</a>
+    </div>
+
+    <div class="space-y-4">
+        {% for objection in objections %}
+        <div class="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h4 class="text-lg font-bold text-gray-800">{{ objection.taxpayer.name }}</h4>
+                    <p class="text-sm text-gray-600">{{ objection.declaration_type }} - شناسه: {{ objection.declaration_id }}</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-medium
+                    {% if objection.status == 'pending' %}bg-yellow-200 text-yellow-800
+                    {% elif objection.status == 'reviewing' %}bg-blue-200 text-blue-800
+                    {% elif objection.status == 'accepted' %}bg-green-200 text-green-800
+                    {% elif objection.status == 'rejected' %}bg-red-200 text-red-800
+                    {% endif %}">
+                    {{ objection.get_status_display }}
+                </span>
+            </div>
+            <p class="text-gray-700 mb-2">{{ objection.text }}</p>
+            <p class="text-sm text-gray-500">تاریخ ثبت: {{ objection.filed_at|date:"Y/m/d H:i" }}</p>
+        </div>
+        {% empty %}
+        <div class="text-center py-8 text-gray-500">
+            هیچ اعتراضی ثبت نشده است.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

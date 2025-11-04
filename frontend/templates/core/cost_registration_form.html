@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if object %}ویرایش هزینه{% else %}ثبت هزینه جدید{% endif %}{% endblock %}
+{% block page_subtitle %}ورود/ویرایش اطلاعات هزینه{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <form method="post" id="cost-registration-form">
+        {% csrf_token %}
+        
+        <!-- اطلاعات اصلی هزینه -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-6">
+            <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <span class="ml-2">💰</span>
+                اطلاعات هزینه
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">عنوان هزینه</label>
+                    <select name="cost_name" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200">
+                        <option value="">انتخاب عنوان هزینه...</option>
+                        {% for bi in cost_base_titles %}
+                        <option value="{{ bi.title }}" {% if form.initial.cost_name == bi.title %}selected{% endif %}>{{ bi.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ هزینه (ریال)</label>
+                    {{ form.cost_amount }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">از حساب</label>
+                    {{ form.bank_account }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">توضیحات</label>
+                    {{ form.details }}
+                </div>
+            </div>
+        </div>
+
+
+        <div class="flex gap-3">
+            <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg">{% if object %}به‌روزرسانی{% else %}ذخیره{% endif %}</button>
+            <a href="{% url 'cost_registration_list' %}" class="px-6 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg">انصراف</a>
+        </div>
+    </form>
+</div>
+
+
+{% endblock %}
+
+

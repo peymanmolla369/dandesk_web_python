@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block page_title %}حذف گزارش سود و زیان{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">حذف گزارش سود و زیان</h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6">
+            آیا مطمئن هستید که می‌خواهید گزارش "<strong>{{ object.title }}</strong>" را حذف کنید؟
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="flex justify-end space-x-4 space-x-reverse">
+                <a href="{% url 'profit_loss_detail' object.pk %}" class="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition">انصراف</a>
+                <button type="submit" class="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition">حذف</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+

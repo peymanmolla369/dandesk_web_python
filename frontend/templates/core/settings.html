@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block page_title %}تنظیمات{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="bg-white rounded-xl shadow-md p-8">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+            <span class="ml-3">⚙️</span>
+            تنظیمات سیستم
+        </h3>
+
+        <div class="space-y-6">
+            <!-- System Info -->
+            <div class="border-b pb-6">
+                <h4 class="text-lg font-bold text-gray-800 mb-4">اطلاعات سیستم</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-1">نام سیستم</p>
+                        <p class="font-bold">دندسک (زنبور زرد)</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-1">نسخه</p>
+                        <p class="font-bold">1.0.0</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-1">دیتابیس</p>
+                        <p class="font-bold">SQLite</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <p class="text-sm text-gray-600 mb-1">فریمورک</p>
+                        <p class="font-bold">Django 4.2+</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert Settings -->
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- تنظیمات اعلان اظهارنامه عملکرد -->
+                <div class="border-b pb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <span class="ml-2">🔔</span>
+                        تنظیمات اعلان اظهارنامه عملکرد
+                    </h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                آخرین مهلت ارسال اظهارنامه عملکرد
+                            </label>
+                            {{ alert_form.declaration_deadline }}
+                            {% if alert_form.declaration_deadline.help_text %}
+                            <p class="text-xs text-gray-500 mt-1">{{ alert_form.declaration_deadline.help_text }}</p>
+                            {% endif %}
+                            {% if alert_form.declaration_deadline.errors %}
+                            <p class="text-xs text-red-500 mt-1">{{ alert_form.declaration_deadline.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                تعداد روز قبل از مهلت (عملکرد)
+                            </label>
+                            {{ alert_form.alert_days_before }}
+                            {% if alert_form.alert_days_before.help_text %}
+                            <p class="text-xs text-gray-500 mt-1">{{ alert_form.alert_days_before.help_text }}</p>
+                            {% endif %}
+                            {% if alert_form.alert_days_before.errors %}
+                            <p class="text-xs text-red-500 mt-1">{{ alert_form.alert_days_before.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center mt-4">
+                        {{ alert_form.is_active }}
+                        <label for="{{ alert_form.is_active.id_for_label }}" class="mr-2 text-sm font-medium text-gray-700">
+                            فعال کردن اعلان اظهارنامه عملکرد
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- تنظیمات اعلان اظهارنامه ارزش افزوده -->
+                <div class="border-b pb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <span class="ml-2">🔔</span>
+                        تنظیمات اعلان اظهارنامه ارزش افزوده
+                    </h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                آخرین مهلت ارسال اظهارنامه ارزش افزوده
+                            </label>
+                            {{ alert_form.vat_declaration_deadline }}
+                            {% if alert_form.vat_declaration_deadline.help_text %}
+                            <p class="text-xs text-gray-500 mt-1">{{ alert_form.vat_declaration_deadline.help_text }}</p>
+                            {% endif %}
+                            {% if alert_form.vat_declaration_deadline.errors %}
+                            <p class="text-xs text-red-500 mt-1">{{ alert_form.vat_declaration_deadline.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                تعداد روز قبل از مهلت (ارزش افزوده)
+                            </label>
+                            {{ alert_form.vat_alert_days_before }}
+                            {% if alert_form.vat_alert_days_before.help_text %}
+                            <p class="text-xs text-gray-500 mt-1">{{ alert_form.vat_alert_days_before.help_text }}</p>
+                            {% endif %}
+                            {% if alert_form.vat_alert_days_before.errors %}
+                            <p class="text-xs text-red-500 mt-1">{{ alert_form.vat_alert_days_before.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center mt-4">
+                        {{ alert_form.vat_is_active }}
+                        <label for="{{ alert_form.vat_is_active.id_for_label }}" class="mr-2 text-sm font-medium text-gray-700">
+                            فعال کردن اعلان اظهارنامه ارزش افزوده
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end">
+                    <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">
+                        ذخیره تنظیمات
+                    </button>
+                </div>
+            </form>
+
+            <!-- Quick Links -->
+            <div class="border-b pb-6">
+                <h4 class="text-lg font-bold text-gray-800 mb-4">دسترسی سریع</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <a href="{% url 'user_list' %}" class="p-4 bg-gray-100 hover:bg-gray-200 rounded-lg transition flex items-center">
+                        <span class="text-2xl ml-3">👥</span>
+                        <div>
+                            <p class="font-bold">مدیریت کاربران</p>
+                            <p class="text-sm text-gray-600">ساخت، ویرایش و مدیریت کاربران سامانه</p>
+                        </div>
+                    </a>
+                    <a href="{% url 'group_list' %}" class="p-4 bg-gray-100 hover:bg-gray-200 rounded-lg transition flex items-center">
+                        <span class="text-2xl ml-3">🔐</span>
+                        <div>
+                            <p class="font-bold">گروه‌های کاربری و دسترسی‌ها</p>
+                            <p class="text-sm text-gray-600">تعریف سطح دسترسی و گروه‌بندی کاربران</p>
+                        </div>
+                    </a>
+                    <a href="{% url 'baseinfo_list' %}" class="p-4 bg-gray-100 hover:bg-gray-200 rounded-lg transition flex items-center">
+                        <span class="text-2xl ml-3">💾</span>
+                        <div>
+                            <p class="font-bold">اطلاعات پایه</p>
+                            <p class="text-sm text-gray-600">مدیریت تنظیمات پایه و داده‌های سیستم</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- About -->
+            <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-4">درباره سیستم</h4>
+                <div class="p-6 bg-gradient-to-l from-primary to-yellow-300 rounded-lg">
+                    <p class="text-gray-800 mb-4">
+                        سیستم دندسک (زنبور زرد) یک پلتفرم مدیریت جامع برای خدمات مالیاتی و اینترنتی است که با Django طراحی شده است.
+                    </p>
+                    <div class="flex items-center gap-4 text-sm">
+                        <span>🐝 طراحی الهام گرفته از زنبور</span>
+                        <span>📱 رابط کاربری مدرن و فارسی</span>
+                        <span>🔒 امن و قابل اعتماد</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load payment_filters %}
+
+{% block page_title %}لیست اطلاعات پایه{% endblock %}
+{% block page_subtitle %}مدیریت خدمات اینترنتی{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-emerald-600 to-green-600 rounded-xl shadow-lg p-6" data-aos="fade-down">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">لیست اطلاعات پایه</h1>
+                    <p class="text-emerald-100 text-sm mt-1">مدیریت خدمات اینترنتی و تعرفه‌ها</p>
+                </div>
+            </div>
+            <a href="{% url 'baseinfo_create' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                افزودن خدمت
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6" data-aos="fade-up">
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-emerald-100 dark:bg-emerald-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کل خدمات</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="total-services">{{ baseinfos|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">مجموع تعرفه‌ها</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="total-tariff">0 ریال</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-yellow-100 dark:bg-yellow-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">میانگین تعرفه</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="avg-tariff">0 ریال</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-purple-100 dark:bg-purple-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">خدمات فعال</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100" id="active-services">{{ baseinfos|length }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6" data-aos="fade-up">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جستجو</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="جستجو در نوع خدمت یا توضیحات..." class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">فیلتر تعرفه</label>
+                <select name="tariff_filter" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="">همه</option>
+                    <option value="low" {% if request.GET.tariff_filter == 'low' %}selected{% endif %}>کمتر از 1 میلیون</option>
+                    <option value="medium" {% if request.GET.tariff_filter == 'medium' %}selected{% endif %}>1 تا 5 میلیون</option>
+                    <option value="high" {% if request.GET.tariff_filter == 'high' %}selected{% endif %}>بیشتر از 5 میلیون</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition">جستجو</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Actions Section -->
+    <div class="flex flex-wrap gap-4" data-aos="fade-up">
+        <button onclick="exportToExcel()" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition">
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            خروجی اکسل
+        </button>
+        <button onclick="showChart()" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            نمایش نمودار
+        </button>
+    </div>
+
+    <!-- Services Table -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md overflow-hidden" data-aos="fade-up">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead class="bg-gray-100 dark:bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نوع خدمت</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">تعرفه</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">توضیحات</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for info in baseinfos %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
+                            <div class="flex items-center">
+                                <div class="bg-emerald-100 dark:bg-emerald-900 rounded-full p-2 ml-3">
+                                    <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                {{ info.service_type|default:"-" }}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
+                            <span class="font-medium">{{ info.tariff|format_number_with_commas }} ریال</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
+                            <div class="max-w-xs truncate" title="{{ info.description }}">
+                                {{ info.description|default:"-" }}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-sm font-medium">
+                            <div class="flex space-x-2 space-x-reverse">
+                                <a href="{% url 'baseinfo_update' info.pk %}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'baseinfo_delete' info.pk %}" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300 transition" onclick="return confirm('آیا مطمئن هستید؟')">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                            <div class="flex flex-col items-center">
+                                <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                                <p class="text-lg font-medium">هیچ خدمتی ثبت نشده است</p>
+                                <p class="text-sm text-gray-500">برای شروع، خدمت جدیدی اضافه کنید</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Chart Modal -->
+    <div id="chartModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white dark:bg-gray-700 rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">نمودار خدمات</h3>
+                        <button onclick="closeChart()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4">توزیع تعرفه‌ها</h4>
+                            <canvas id="tariffChart" width="400" height="300"></canvas>
+                        </div>
+                        <div>
+                            <h4 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4">مقایسه خدمات</h4>
+                            <canvas id="serviceChart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate statistics
+    calculateStatistics();
+});
+
+function calculateStatistics() {
+    const services = {{ baseinfos|length }};
+    const tariffs = [
+        {% for info in baseinfos %}
+        {{ info.tariff|default:0 }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    const totalTariff = tariffs.reduce((sum, tariff) => sum + (tariff || 0), 0);
+    const avgTariff = services > 0 ? Math.round(totalTariff / services) : 0;
+    
+    document.getElementById('total-tariff').textContent = formatNumber(totalTariff) + ' ریال';
+    document.getElementById('avg-tariff').textContent = formatNumber(avgTariff) + ' ریال';
+}
+
+function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function exportToExcel() {
+    const table = document.querySelector('table');
+    const rows = Array.from(table.querySelectorAll('tr'));
+    
+    let csv = '\uFEFF'; // BOM for UTF-8
+    rows.forEach(row => {
+        const cells = Array.from(row.querySelectorAll('th, td'));
+        const rowData = cells.map(cell => {
+            let text = cell.textContent.trim();
+            // Remove currency symbols and format numbers
+            text = text.replace(/ریال/g, '').trim();
+            return `"${text}"`;
+        });
+        csv += rowData.join(',') + '\n';
+    });
+    
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'services_list.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function showChart() {
+    document.getElementById('chartModal').classList.remove('hidden');
+    setTimeout(() => {
+        renderCharts();
+    }, 100);
+}
+
+function closeChart() {
+    document.getElementById('chartModal').classList.add('hidden');
+}
+
+function renderCharts() {
+    const tariffs = [
+        {% for info in baseinfos %}
+        {{ info.tariff|default:0 }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    const serviceTypes = [
+        {% for info in baseinfos %}
+        "{{ info.service_type|default:'نامشخص' }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    // Tariff Distribution Chart
+    const tariffCtx = document.getElementById('tariffChart').getContext('2d');
+    new Chart(tariffCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['کمتر از 1 میلیون', '1 تا 5 میلیون', 'بیشتر از 5 میلیون'],
+            datasets: [{
+                data: [
+                    tariffs.filter(t => t < 1000000).length,
+                    tariffs.filter(t => t >= 1000000 && t <= 5000000).length,
+                    tariffs.filter(t => t > 5000000).length
+                ],
+                backgroundColor: ['#10B981', '#3B82F6', '#F59E0B'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+    
+    // Service Comparison Chart
+    const serviceCtx = document.getElementById('serviceChart').getContext('2d');
+    new Chart(serviceCtx, {
+        type: 'bar',
+        data: {
+            labels: serviceTypes.slice(0, 5), // Show top 5 services
+            datasets: [{
+                label: 'تعرفه (ریال)',
+                data: tariffs.slice(0, 5),
+                backgroundColor: '#10B981',
+                borderColor: '#059669',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return formatNumber(value) + ' ریال';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

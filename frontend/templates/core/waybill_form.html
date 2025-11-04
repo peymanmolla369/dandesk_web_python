@@ -1,0 +1,491 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}{% if object %}ویرایش باربرگ{% else %}افزودن باربرگ{% endif %}{% endblock %}
+
+{% block content %}
+<script>
+    // Define variables for JavaScript
+    window.taxpayerId = null;
+</script>
+{% if object %}
+<script>
+    window.taxpayerId = '{{ object.taxpayer.id }}';
+</script>
+{% endif %}
+
+<!-- Accounts data for JavaScript -->
+<div id="accounts-data" style="display: none;" data-accounts='{% if accounts_json %}{{ accounts_json|safe }}{% else %}[]{% endif %}'></div>
+
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl shadow-lg p-6 mb-6" data-aos="fade-down">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">
+                        {% if object %}ویرایش باربرگ{% else %}افزودن باربرگ{% endif %}
+                    </h1>
+                    <p class="text-purple-100 text-sm mt-1">{% if object %}ویرایش اطلاعات باربرگ{% else %}ثبت باربرگ جدید{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" id="waybill-form">
+        {% csrf_token %}
+        
+        <!-- انتخاب مودی -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                انتخاب مودی
+            </h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مودی</label>
+                    {{ form.taxpayer }}
+                </div>
+            </div>
+        </div>
+
+        <!-- اطلاعات باربرگ -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                اطلاعات باربرگ
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">شماره باربرگ</label>
+                    {{ form.waybill_number }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">وضعیت</label>
+                    {{ form.status }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">وزن (کیلوگرم)</label>
+                    {{ form.weight }}
+                </div>
+            </div>
+        </div>
+
+        <!-- مسیر حمل -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                مسیر حمل
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبدأ</label>
+                    {{ form.origin }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مقصد</label>
+                    {{ form.destination }}
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">شرح محموله</label>
+                {{ form.cargo_description }}
+            </div>
+        </div>
+
+        <!-- اطلاعات راننده و خودرو -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                اطلاعات راننده و خودرو
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام راننده</label>
+                    {{ form.driver_name }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">پلاک خودرو</label>
+                    {{ form.vehicle_plate }}
+                </div>
+            </div>
+        </div>
+
+        <!-- تاریخ‌ها -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                تاریخ‌ها
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ صدور</label>
+                    <div class="relative">
+                        <input type="text" id="issue_date_jalali" name="issue_date_jalali" value="{% if issue_date_jalali %}{{ issue_date_jalali }}{% endif %}" placeholder="1403/01/01 12:30" required class="w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        <button type="button" onclick="toggleCalendar('issue_date_jalali')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ تحویل (اختیاری)</label>
+                    <div class="relative">
+                        <input type="text" id="delivery_date_jalali" name="delivery_date_jalali" value="{% if delivery_date_jalali %}{{ delivery_date_jalali }}{% endif %}" placeholder="1403/01/01 12:30" class="w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        <button type="button" onclick="toggleCalendar('delivery_date_jalali')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جزئیات مالی -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+                جزئیات مالی
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ خدمت (ریال)</label>
+                    {{ form.service_amount }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">حساب بانکی</label>
+                    {{ form.bank_account }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">بدهی باقی‌مانده</label>
+                    <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+                        <span id="remaining_due" class="text-xl font-bold text-red-600 dark:text-red-400">0</span>
+                        <span class="text-sm text-gray-600 dark:text-gray-400 mr-2">ریال</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- پرداخت‌ها -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                    <svg class="w-5 h-5 ml-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    پرداخت‌ها
+                </h2>
+                <button type="button" id="add-payment" onclick="openPaymentModal()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition">
+                    + افزودن پرداخت
+                </button>
+            </div>
+            
+            <div id="payments-wrapper" class="space-y-3">
+                <!-- Payment rows will be added dynamically -->
+                {% for payment in existing_payments %}
+                <div class="payment-row border border-gray-200 dark:border-gray-600 rounded-lg p-4 mb-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-lg font-semibold text-gray-800 dark:text-gray-200">پرداخت {{ forloop.counter }}</h4>
+                            <button type="button" onclick="removePaymentRow(this)" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">مبلغ پرداخت</label>
+                                <div class="text-lg font-semibold text-green-600 dark:text-green-400">{{ payment.amount|floatformat:0|add:0|floatformat:0 }} ریال</div>
+                                <input type="hidden" name="payment_{{ forloop.counter0 }}_amount" value="{{ payment.amount|floatformat:0 }}">
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">روش پرداخت</label>
+                                <div class="text-lg font-semibold text-blue-600 dark:text-blue-400">
+                                    {% if payment.method == 'cash' %}نقدی
+                                    {% elif payment.method == 'card' %}کارت‌به‌کارت
+                                    {% elif payment.method == 'pos' %}دستگاه کارتخوان
+                                    {% elif payment.method == 'bank' %}واریز بانکی
+                                    {% elif payment.method == 'online' %}درگاه آنلاین
+                                    {% elif payment.method == 'other' %}سایر
+                                    {% else %}{{ payment.method }}{% endif %}
+                                </div>
+                                <input type="hidden" name="payment_{{ forloop.counter0 }}_method" value="{{ payment.method }}">
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">از حساب</label>
+                                <div class="text-lg font-semibold text-purple-600 dark:text-purple-400">
+                                    {% if payment.bank_account %}{{ payment.bank_account.bank_name }}{% else %}نامشخص{% endif %}
+                                </div>
+                                <input type="hidden" name="payment_{{ forloop.counter0 }}_bank_account" value="{% if payment.bank_account %}{{ payment.bank_account.id }}{% endif %}">
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">تاریخ پرداخت</label>
+                                <div class="text-lg font-semibold text-orange-600 dark:text-orange-400">{{ payment.paid_at|jalali_datetime:'%Y/%m/%d %H:%M' }}</div>
+                                <input type="hidden" name="payment_{{ forloop.counter0 }}_paid_at" value="{{ payment.paid_at|jalali_datetime:'%Y/%m/%d %H:%M' }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- یادداشت‌ها -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
+                </svg>
+                یادداشت‌ها
+            </h2>
+            
+            <div>
+                {{ form.notes }}
+            </div>
+        </div>
+
+        <!-- دکمه‌های عملیات -->
+        <div class="flex gap-4" data-aos="fade-up">
+            <button type="submit" class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-lg font-semibold transition shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 inline-block ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                {% if object %}ویرایش باربرگ{% else %}ثبت باربرگ{% endif %}
+            </button>
+            <a href="{% url 'waybill_dashboard' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg font-semibold transition">
+                انصراف
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Payment Modal -->
+<div id="payment-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 w-full max-w-2xl mx-4">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-200">افزودن پرداخت</h3>
+            <button type="button" onclick="closePaymentModal()" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ پرداخت (ریال)</label>
+                <input type="text" id="modal_payment_amount" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" placeholder="0" oninput="formatNumberInput(this)">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">روش پرداخت</label>
+                <select id="modal_payment_method" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="cash">نقدی</option>
+                    <option value="card">کارت‌به‌کارت</option>
+                    <option value="pos">دستگاه کارتخوان</option>
+                    <option value="bank">واریز بانکی</option>
+                    <option value="online">درگاه آنلاین</option>
+                    <option value="other">سایر</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">از حساب</label>
+                <select id="modal_payment_bank" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="">انتخاب حساب...</option>
+                    {% for account in accounts %}
+                    <option value="{{ account.id }}">{{ account.bank_name }} - {{ account.account_number }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ پرداخت</label>
+                <div class="relative">
+                    <input type="text" id="modal_payment_date" placeholder="1403/01/01 12:30" class="w-full px-4 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <button type="button" onclick="toggleCalendar('modal_payment_date')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-purple-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex gap-4 mt-6">
+            <button type="button" onclick="addPayment()" class="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition">
+                افزودن پرداخت
+            </button>
+            <button type="button" onclick="closePaymentModal()" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg font-semibold transition">
+                انصراف
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let paymentCounter = {{ existing_payments|length }};
+
+function openPaymentModal() {
+    document.getElementById('payment-modal').classList.remove('hidden');
+    document.getElementById('modal_payment_amount').value = '';
+    document.getElementById('modal_payment_method').value = 'cash';
+    document.getElementById('modal_payment_bank').value = '';
+    document.getElementById('modal_payment_date').value = '';
+}
+
+function closePaymentModal() {
+    document.getElementById('payment-modal').classList.add('hidden');
+}
+
+function formatNumberInput(input) {
+    let value = input.value.replace(/,/g, '');
+    if (!isNaN(value) && value !== '') {
+        input.value = Number(value).toLocaleString();
+    }
+}
+
+function addPayment() {
+    const amount = document.getElementById('modal_payment_amount').value.replace(/,/g, '');
+    const method = document.getElementById('modal_payment_method').value;
+    const bankAccount = document.getElementById('modal_payment_bank').value;
+    const paidAt = document.getElementById('modal_payment_date').value;
+    
+    if (!amount || !method || !bankAccount || !paidAt) {
+        alert('لطفاً تمام فیلدها را پر کنید');
+        return;
+    }
+    
+    const methodNames = {
+        'cash': 'نقدی',
+        'card': 'کارت‌به‌کارت',
+        'pos': 'دستگاه کارتخوان',
+        'bank': 'واریز بانکی',
+        'online': 'درگاه آنلاین',
+        'other': 'سایر'
+    };
+    
+    const accounts = JSON.parse(document.getElementById('accounts-data').dataset.accounts || '[]');
+    const selectedAccount = accounts.find(acc => acc.id == bankAccount);
+    const bankName = selectedAccount ? selectedAccount.bank_name : 'نامشخص';
+    
+    const paymentHtml = `
+        <div class="payment-row border border-gray-200 dark:border-gray-600 rounded-lg p-4 mb-4">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-lg font-semibold text-gray-800 dark:text-gray-200">پرداخت ${paymentCounter + 1}</h4>
+                    <button type="button" onclick="removePaymentRow(this)" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">مبلغ پرداخت</label>
+                        <div class="text-lg font-semibold text-green-600 dark:text-green-400">${Number(amount).toLocaleString()} ریال</div>
+                        <input type="hidden" name="payment_${paymentCounter}_amount" value="${amount}">
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">روش پرداخت</label>
+                        <div class="text-lg font-semibold text-blue-600 dark:text-blue-400">${methodNames[method]}</div>
+                        <input type="hidden" name="payment_${paymentCounter}_method" value="${method}">
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">از حساب</label>
+                        <div class="text-lg font-semibold text-purple-600 dark:text-purple-400">${bankName}</div>
+                        <input type="hidden" name="payment_${paymentCounter}_bank_account" value="${bankAccount}">
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">تاریخ پرداخت</label>
+                        <div class="text-lg font-semibold text-orange-600 dark:text-orange-400">${paidAt}</div>
+                        <input type="hidden" name="payment_${paymentCounter}_paid_at" value="${paidAt}">
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('payments-wrapper').insertAdjacentHTML('beforeend', paymentHtml);
+    paymentCounter++;
+    
+    closePaymentModal();
+    calculateRemaining();
+}
+
+function removePaymentRow(button) {
+    if (confirm('آیا از حذف این پرداخت اطمینان دارید؟')) {
+        button.closest('.payment-row').remove();
+        calculateRemaining();
+    }
+}
+
+function calculateRemaining() {
+    const serviceCost = parseFloat(document.getElementById('service_amount').value.replace(/,/g, '')) || 0;
+    const payments = document.querySelectorAll('input[name^="payment_"][name$="_amount"]');
+    
+    let totalPaid = 0;
+    payments.forEach(payment => {
+        totalPaid += parseFloat(payment.value) || 0;
+    });
+    
+    const remaining = Math.max(serviceCost - totalPaid, 0);
+    document.getElementById('remaining_due').textContent = remaining.toLocaleString();
+}
+
+// Calculate on load
+document.addEventListener('DOMContentLoaded', function() {
+    const serviceAmountField = document.getElementById('service_amount');
+    if (serviceAmountField) {
+        serviceAmountField.addEventListener('input', calculateRemaining);
+        calculateRemaining();
+    }
+});
+</script>
+
+{% endblock %}
+

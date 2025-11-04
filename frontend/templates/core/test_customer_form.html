@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست فرم مشتری</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <h1 class="text-3xl font-bold text-center mb-8 text-purple-600">تست فرم افزودن مشتری</h1>
+        
+        <form method="post" class="space-y-6">
+            <!-- بخش 1 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4 text-blue-600">اطلاعات مالک</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2 font-medium">نام و نام خانوادگی مالک</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="نام مالک">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium">کد ملی مالک</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="کد ملی">
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش 2 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4 text-green-600">اطلاعات راننده</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2 font-medium">نام و نام خانوادگی راننده</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="نام راننده">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium">کد ملی راننده</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="کد ملی">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium">شماره تماس</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="09xxxxxxxxx">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium">رمز عبور</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="رمز عبور">
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش 3 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4 text-orange-600">اطلاعات عملکرد</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2 font-medium">لیتراژ عملکرد اول</label>
+                        <input type="number" class="w-full px-4 py-2 border rounded-lg" placeholder="0.00">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium">لیتراژ عملکرد دوم</label>
+                        <input type="number" class="w-full px-4 py-2 border rounded-lg" placeholder="0.00">
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش 4 -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4 text-purple-600">تاریخ‌های همکاری</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block mb-2 font-medium">تاریخ شروع کار</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="1403/01/01">
+                    </div>
+                    <div>
+                        <label class="block mb-2 font-medium">تاریخ قطع همکاری</label>
+                        <input type="text" class="w-full px-4 py-2 border rounded-lg" placeholder="1403/12/29">
+                    </div>
+                </div>
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-6 text-red-600">⬇️ دکمه‌های عملیات (باید اینجا دیده شوند) ⬇️</h2>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="submit" class="w-full sm:flex-1 px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-bold text-lg shadow-lg">
+                        ✅ ثبت مشتری
+                    </button>
+                    <a href="#" class="w-full sm:w-auto px-8 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl font-bold text-lg text-center">
+                        ❌ انصراف
+                    </a>
+                </div>
+                <p class="text-center text-green-600 font-bold mt-4 text-xl">👆 اگر دو دکمه بالا را می‌بینید، فرم درست کار می‌کند!</p>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
+
+
+
+
+

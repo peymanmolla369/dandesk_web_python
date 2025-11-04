@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block page_title %}حذف حقوق کاربر{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-10 max-w-3xl">
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-8">
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">حذف حقوق</h2>
+        <p class="text-gray-700 dark:text-gray-300 mb-6">
+            آیا از حذف حقوق مربوط به
+            <span class="font-semibold">{{ object.user.get_full_name|default:object.user.username }}</span>
+            برای دوره
+            <span class="font-semibold">{{ object.period_start|date:"Y/m/d" }} تا {{ object.period_end|date:"Y/m/d" }}</span>
+            مطمئن هستید؟ این عملیات غیرقابل بازگشت است.
+        </p>
+
+        <form method="post" class="flex items-center gap-3">
+            {% csrf_token %}
+            <a href="{% url 'user_salary_list' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-100 rounded-lg transition">انصراف</a>
+            <button type="submit" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg transition">حذف</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+

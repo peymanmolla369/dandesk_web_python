@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load jalali payment_filters %}
+
+{% block page_title %}حذف خدمت{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-red-600 to-pink-600 rounded-xl shadow-lg p-6 mb-6" data-aos="fade-down">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 ml-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">حذف خدمت</h1>
+                <p class="text-red-100 text-sm mt-1">تأیید حذف خدمت ثبت شده</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Card -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-6" data-aos="fade-up">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <svg class="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+            </div>
+            <div class="mr-4">
+                <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">هشدار!</h3>
+                <p class="text-gray-600 dark:text-gray-400">
+                    آیا از حذف این خدمت اطمینان دارید؟ این عمل قابل بازگشت نیست و تمام اطلاعات مربوط به این خدمت از جمله پرداخت‌ها حذف خواهد شد.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Details -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-6" data-aos="fade-up">
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+            <svg class="w-5 h-5 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+            </svg>
+            جزئیات خدمت
+        </h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام مودی</label>
+                <p class="text-gray-900 dark:text-gray-100">{{ object.taxpayer.name }}</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">کد ملی</label>
+                <p class="text-gray-900 dark:text-gray-100">{{ object.taxpayer.national_id|default:"-" }}</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام خدمت</label>
+                <p class="text-gray-900 dark:text-gray-100">{{ object.service_name }}</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ خدمت</label>
+                <p class="text-gray-900 dark:text-gray-100">{{ object.service_amount|floatformat:0|format_number_with_commas }} ریال</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ ثبت</label>
+                <p class="text-gray-900 dark:text-gray-100">{{ object.registered_at|jalali_datetime:"%Y/%m/%d %H:%M" }}</p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">وضعیت</label>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                    {% if object.active %}bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200{% else %}bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200{% endif %}">
+                    {% if object.active %}فعال{% else %}غیرفعال{% endif %}
+                </span>
+            </div>
+            
+            {% if object.details %}
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جزئیات</label>
+                <p class="text-gray-900 dark:text-gray-100">{{ object.details }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Payment Summary -->
+    {% if object.payments.all %}
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 mb-6" data-aos="fade-up">
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+            <svg class="w-5 h-5 ml-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            خلاصه پرداخت‌ها
+        </h3>
+        
+        <div class="space-y-3">
+            {% for payment in object.payments.all %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div>
+                    <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ payment.amount|floatformat:0|format_number_with_commas }} ریال</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ payment.get_method_display }}</p>
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ payment.paid_at|jalali_datetime:"%Y/%m/%d" }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="flex gap-4 justify-end" data-aos="fade-up">
+        <a href="{% url 'service_registration_list' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg transition">
+            انصراف
+        </a>
+        <form method="post" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition">
+                حذف خدمت
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

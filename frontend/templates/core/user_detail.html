@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load permissions %}
+
+{% block page_title %}جزئیات کاربر{% endblock %}
+{% block page_subtitle %}{{ user_obj.username }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- User Info Card -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-200">اطلاعات کاربر</h3>
+            <div class="flex gap-2">
+                <a href="{% url 'user_update' user_obj.pk %}" class="bg-primary hover:bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-lg transition">
+                    ✏️ ویرایش
+                </a>
+                <a href="{% url 'user_delete' user_obj.pk %}" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                    🗑️ حذف
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">نام کاربری</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.username }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">نام کامل</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.get_full_name|default:"-" }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">ایمیل</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.email|default:"-" }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">وضعیت</p>
+                <p class="font-bold">
+                    {% if user_obj.is_active %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">فعال</span>
+                    {% else %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">غیرفعال</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">نوع کاربر</p>
+                <p class="font-bold">
+                    {% if user_obj.is_superuser %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300">سوپر ادمین</span>
+                    {% elif user_obj.is_staff %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">مدیر</span>
+                    {% else %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-300">کاربر عادی</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">تاریخ عضویت</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.date_joined|jalali_datetime:"%Y/%m/%d %H:%M" }}</p>
+            </div>
+            {% if user_obj.profile.phone %}
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">شماره تماس</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.profile.phone }}</p>
+            </div>
+            {% endif %}
+            {% if user_obj.profile.national_id %}
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">کد ملی</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.profile.national_id }}</p>
+            </div>
+            {% endif %}
+            {% if user_obj.profile.address %}
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg md:col-span-2">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">آدرس</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ user_obj.profile.address }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Groups and Permissions -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">گروه‌های کاربری</h4>
+            {% if groups %}
+                <div class="space-y-2">
+                    {% for group in groups %}
+                    <div class="p-3 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                        <p class="font-medium text-gray-800 dark:text-gray-100">{{ group.name }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 dark:text-gray-400">گروهی اختصاص داده نشده است</p>
+            {% endif %}
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">دسترسی‌های مستقیم</h4>
+            {% if user_permissions %}
+                <div class="space-y-2 max-h-64 overflow-y-auto">
+                    {% for perm in user_permissions %}
+                    <div class="p-2 bg-green-50 dark:bg-green-900 rounded text-sm">
+                        <p class="text-gray-700 dark:text-gray-300">{{ perm|perm_fa }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 dark:text-gray-400">دسترسی مستقیمی اختصاص داده نشده است</p>
+            {% endif %}
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 md:col-span-2">
+            <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">دسترسی‌های از طریق گروه</h4>
+            {% if groups_permissions %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                    {% for perm in groups_permissions %}
+                    <div class="p-2 bg-yellow-50 dark:bg-yellow-900 rounded text-sm">
+                        <p class="text-gray-700 dark:text-gray-300">{{ perm|perm_fa }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 dark:text-gray-400">دسترسی از طریق گروه وجود ندارد</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex justify-center">
+        <a href="{% url 'user_list' %}" class="bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-100 font-bold py-2 px-6 rounded-lg transition">
+            ← بازگشت به لیست
+        </a>
+    </div>
+</div>
+{% endblock %}
+

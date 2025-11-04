@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block page_title %}انواع خدمات{% endblock %}
+{% block page_subtitle %}مدیریت انواع خدمات برای محاسبه کمیسیون{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.972 1.972 0 013 12V7a4 4 0 014-4z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">لیست انواع خدمات</h1>
+                    <p class="text-green-100 text-sm mt-1">مدیریت انواع خدمات و دسته‌بندی‌ها</p>
+                </div>
+            </div>
+            <a href="{% url 'service_type_create' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                افزودن نوع خدمت جدید
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <form method="get" class="flex gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جستجو</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="نام خدمت یا دسته‌بندی..." class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition">جستجو</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-800">
+                    <tr>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نام خدمت</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">دسته‌بندی</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">وضعیت</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">تاریخ ایجاد</th>
+                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for service_type in service_types %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100 font-medium">{{ service_type.name }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">{{ service_type.get_category_display }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if service_type.is_active %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">فعال</span>
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ service_type.created_at|date:"Y/m/d" }}</td>
+                        <td class="px-6 py-4 text-sm text-center">
+                            <div class="flex items-center justify-center space-x-2 space-x-reverse">
+                                <a href="{% url 'service_type_update' service_type.pk %}" class="p-2 text-green-600 hover:bg-green-100 dark:hover:bg-green-900 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'service_type_delete' service_type.pk %}" class="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                            نوع خدمتی یافت نشد.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="flex justify-center items-center space-x-2 space-x-reverse">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">قبلی</a>
+        {% endif %}
+        <span class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+            صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+        </span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">بعدی</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

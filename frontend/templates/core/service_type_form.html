@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if object %}ویرایش نوع خدمت{% else %}افزودن نوع خدمت{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.972 1.972 0 013 12V7a4 4 0 014-4z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">{% if object %}ویرایش نوع خدمت{% else %}افزودن نوع خدمت{% endif %}</h1>
+                <p class="text-green-100 text-sm mt-1">{% if object %}ویرایش نوع خدمت موجود{% else %}ثبت نوع خدمت جدید{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">اطلاعات نوع خدمت</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">دسته‌بندی <span class="text-red-500">*</span></label>
+                    {{ form.category }}
+                    {% if form.category.errors %}<p class="mt-1 text-sm text-red-600">{{ form.category.errors.0 }}</p>{% endif %}
+                </div>
+                
+                <!-- فیلد مودی (فقط برای اظهارنامه‌ها) -->
+                <div id="taxpayer-field" class="md:col-span-2" style="display: none;">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        مودی خاص
+                        <span class="text-gray-500 text-xs">(خالی = همه مودیان)</span>
+                    </label>
+                    {{ form.taxpayer }}
+                    {% if form.taxpayer.errors %}<p class="mt-1 text-sm text-red-600">{{ form.taxpayer.errors.0 }}</p>{% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">اگر خالی بگذارید، درصد برای همه مودیان اعمال می‌شود</p>
+                </div>
+                
+                <!-- فیلد خدمت (فقط برای خدمات اینترنتی) -->
+                <div id="service-field" class="md:col-span-2" style="display: none;">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        خدمت خاص
+                        <span class="text-gray-500 text-xs">(خالی = همه خدمات)</span>
+                    </label>
+                    {{ form.service_definition }}
+                    {% if form.service_definition.errors %}<p class="mt-1 text-sm text-red-600">{{ form.service_definition.errors.0 }}</p>{% endif %}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">اگر خالی بگذارید، درصد برای همه خدمات اینترنتی اعمال می‌شود</p>
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">توضیحات</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<p class="mt-1 text-sm text-red-600">{{ form.description.errors.0 }}</p>{% endif %}
+                </div>
+                <div class="md:col-span-2 flex items-center">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" class="mr-2 text-sm font-medium text-gray-700 dark:text-gray-300">فعال</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex gap-4 justify-end">
+            <a href="{% url 'service_type_list' %}" class="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition">انصراف</a>
+            <button type="submit" class="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition">ذخیره</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function handleCategoryChange(category) {
+    const taxpayerField = document.getElementById('taxpayer-field');
+    const serviceField = document.getElementById('service-field');
+    
+    // مخفی کردن همه فیلدها
+    taxpayerField.style.display = 'none';
+    serviceField.style.display = 'none';
+    
+    // نمایش فیلد مناسب بر اساس دسته‌بندی
+    if (category === 'performance' || category === 'vat') {
+        taxpayerField.style.display = 'block';
+    } else if (category === 'internet_service') {
+        serviceField.style.display = 'block';
+    }
+}
+
+// اجرای تابع هنگام لود صفحه برای حالت ویرایش
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.querySelector('select[name="category"]');
+    if (categorySelect) {
+        handleCategoryChange(categorySelect.value);
+    }
+});
+</script>
+{% endblock %}
+
+

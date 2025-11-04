@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block page_title %}ثبت نوبت{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-xl shadow-md p-8">
+        <h3 class="text-2xl font-bold text-gray-800 mb-6">ثبت نوبت جدید</h3>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">مودی</label>
+                    {{ form.taxpayer }}
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">تاریخ</label>
+                    <div class="relative">
+                        <input type="hidden" name="date" id="appointment_date_gregorian">
+                        <input type="text" id="appointment_date_jalali" name="appointment_date_jalali" placeholder="1403/01/01 12:00" class="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                        <button type="button" onclick="toggleCalendar('appointment_date_jalali')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-primary">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">بازه زمانی</label>
+                    <input type="text" name="time_slot" placeholder="مثال: 09:00-11:00" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">وضعیت</label>
+                    {{ form.status }}
+                </div>
+            </div>
+
+            <div class="flex gap-4 justify-end pt-6 border-t">
+                <a href="{% url 'appointment_list' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg transition">انصراف</a>
+                <button type="submit" class="bg-primary hover:bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-lg transition shadow">💾 ذخیره</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block page_title %}محاسبه حقوق{% endblock %}
+{% block page_subtitle %}محاسبه خودکار حقوق کاربران{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">محاسبه حقوق کاربران</h1>
+                <p class="text-blue-100 text-sm mt-1">محاسبه خودکار بر اساس کمیسیون‌های تعریف‌شده</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4 mb-6">
+        <p class="text-sm text-blue-800 dark:text-blue-200">
+            💡 این سیستم به‌صورت خودکار حقوق کاربر را بر اساس کمیسیون‌های تعریف‌شده و درآمدهای دوره محاسبه می‌کند.
+        </p>
+    </div>
+
+    <!-- Calculate Form -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">انتخاب کاربر و دوره</h2>
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">انتخاب کاربر <span class="text-red-500">*</span></label>
+                    <select name="user_id" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        <option value="">-- انتخاب کاربر --</option>
+                        {% for user_obj in users %}
+                            <option value="{{ user_obj.pk }}">{{ user_obj.get_full_name|default:user_obj.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ شروع دوره <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="period_start" name="period_start" placeholder="1403/01/01 12:00" required class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                            <button type="button" onclick="toggleCalendar('period_start')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-blue-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ پایان دوره <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="period_end" name="period_end" placeholder="1403/12/29 12:00" required class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                            <button type="button" onclick="toggleCalendar('period_end')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-blue-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ کسورات (ریال)</label>
+                        <input type="text" id="deductions" name="deductions" placeholder="مثلاً 1,000,000" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">مبالغی که باید از کمیسیون کسر شود (جریمه، بدهی، مساعده و ...)</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ اضافه واریزی متفرقه (ریال)</label>
+                        <input type="text" id="extra_payments" name="extra_payments" placeholder="مثلاً 500,000" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">پرداخت‌های اضافی خارج از کمیسیون (پاداش، تسویه حساب قبلی و ...)</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">توضیحات</label>
+                    <textarea name="notes" rows="3" placeholder="توضیحات یا شرح محاسبه این دوره..." class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none"></textarea>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">این متن در جزئیات حقوق نمایش داده می‌شود.</p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex gap-4 justify-end">
+                <a href="{% url 'user_salary_list' %}" class="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition">انصراف</a>
+                <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition flex items-center">
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                    محاسبه حقوق
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Service Types Info -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mt-6">
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">انواع خدمات فعال</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for service_type in service_types %}
+            <div class="p-3 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="font-medium text-gray-800 dark:text-gray-100">{{ service_type.name }}</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400">{{ service_type.get_category_display }}</p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 dark:text-gray-400 col-span-2 text-center py-4">هیچ نوع خدمتی تعریف نشده است</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="bg-yellow-50 dark:bg-yellow-900 border border-yellow-200 dark:border-yellow-700 rounded-lg p-6 mt-6">
+        <h4 class="font-bold text-yellow-800 dark:text-yellow-200 mb-2">راهنما:</h4>
+        <ul class="text-sm text-yellow-800 dark:text-yellow-200 space-y-1">
+            <li>• قبل از محاسبه، مطمئن شوید کمیسیون‌های کاربر تعریف شده است</li>
+            <li>• محاسبه فقط برای خدماتی که در دوره انتخاب‌شده ثبت شده‌اند انجام می‌شود</li>
+            <li>• برای مشاهده جزئیات، به صفحه گزارش حقوق مراجعه کنید</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function normalizeDigits(input) {
+    if (!input) return '';
+    let s = String(input);
+    s = s.replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+    s = s.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
+    s = s.replace(/[\,\u066C\u066B]/g, '');
+    return s;
+}
+
+function formatMoneyOnInput(el) {
+    const raw = normalizeDigits(el.value).replace(/[^\d]/g, '');
+    el.value = raw ? Number(raw).toLocaleString('en-US') : '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const deductions = document.getElementById('deductions');
+    const extra = document.getElementById('extra_payments');
+    if (deductions) {
+        deductions.addEventListener('input', () => formatMoneyOnInput(deductions));
+        deductions.addEventListener('blur', () => formatMoneyOnInput(deductions));
+    }
+    if (extra) {
+        extra.addEventListener('input', () => formatMoneyOnInput(extra));
+        extra.addEventListener('blur', () => formatMoneyOnInput(extra));
+    }
+
+    const form = document.querySelector('form[method="post"]');
+    if (form) {
+        form.addEventListener('submit', function() {
+            if (deductions && deductions.value) {
+                deductions.value = normalizeDigits(deductions.value);
+            }
+            if (extra && extra.value) {
+                extra.value = normalizeDigits(extra.value);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

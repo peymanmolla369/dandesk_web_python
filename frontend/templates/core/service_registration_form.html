@@ -1,0 +1,1074 @@
+{% extends 'base.html' %}
+{% load payment_filters %}
+{% load jalali %}
+
+{% block page_title %}{% if object %}ویرایش ثبت خدمت{% else %}ثبت خدمت جدید{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-lg p-6 mb-6" data-aos="fade-down">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">{% if object %}ویرایش ثبت خدمت{% else %}ثبت خدمت جدید{% endif %}</h1>
+                <p class="text-blue-100 text-sm mt-1">{% if object %}ویرایش خدمت موجود{% else %}ثبت خدمت جدید با طراحی مدرن{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" id="service-registration-form">
+        {% csrf_token %}
+
+        <!-- اطلاعات مودی -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                اطلاعات مودی
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام و نام خانوادگی</label>
+                    <input type="text" name="taxpayer_name" id="id_taxpayer_name" required class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" placeholder="نام و نام خانوادگی" value="{% if object %}{{ object.taxpayer.name }}{% endif %}">
+                </div>
+                       <div>
+                           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">کد ملی (اختیاری)</label>
+                           <input type="text" name="taxpayer_national_id" id="id_taxpayer_national_id" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" placeholder="کد ملی (اختیاری)" value="{% if object %}{{ object.taxpayer.national_id }}{% endif %}">
+                       </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تلفن</label>
+                    <input type="text" name="taxpayer_phone" id="id_taxpayer_phone" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" placeholder="تلفن" value="{% if object %}{{ object.taxpayer.phone }}{% endif %}">
+                </div>
+            </div>
+        </div>
+
+        <!-- جزئیات خدمت -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                جزئیات خدمت
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">انتخاب خدمت</label>
+                    <select id="service_selector" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200">
+                        <option value="">انتخاب خدمت...</option>
+                        {% for service in service_definitions %}
+                        <option value="{{ service.name }}" data-price="{{ service.base_price }}" {% if object and object.service_name == service.name %}selected{% endif %}>{{ service.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام خدمت</label>
+                    <input type="text" name="service_name" id="id_service_name" value="{% if object %}{{ object.service_name }}{% endif %}" required class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ خدمت (ریال)</label>
+                    <input type="text" name="service_amount" id="service_amount" value="{% if object %}{{ object.service_amount|floatformat:0 }}{% endif %}" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" placeholder="0" required style="cursor: text;">
+                </div>
+                       <div class="md:col-span-3">
+                           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جزئیات (اختیاری)</label>
+                           <textarea name="details" rows="4" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200 resize-none" placeholder="جزئیات خدمت... (اختیاری)">{{ object.details|default:'' }}</textarea>
+                       </div>
+            </div>
+        </div>
+
+        <!-- پرداخت‌ها -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6 border border-gray-200 dark:border-gray-600" style="display: block !important; visibility: visible !important;">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                    <svg class="w-5 h-5 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    پرداخت‌ها
+                </h2>
+                <button type="button" id="add-payment" onclick="window.openPaymentModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+                    + افزودن پرداخت
+                </button>
+            </div>
+            
+            <div id="payments-wrapper" class="space-y-3">
+                <!-- Existing payments -->
+                {% if object %}
+                    {% for payment in object.payments.all %}
+                    <div class="payment-row border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="text-lg font-semibold text-gray-800 dark:text-gray-200">پرداخت {{ forloop.counter }}</h4>
+                                <button type="button" onclick="removePaymentRow(this)" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">مبلغ پرداخت</label>
+                                    <div class="text-lg font-semibold text-green-600 dark:text-green-400">{{ payment.amount|add_commas }} ریال</div>
+                                    <input type="hidden" name="payment_amount" value="{{ payment.amount|floatformat:0 }}">
+                                </div>
+                                
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">روش پرداخت</label>
+                                    <div class="text-lg font-semibold text-blue-600 dark:text-blue-400">{{ payment|get_method_display }}</div>
+                                    <input type="hidden" name="payment_method" value="{{ payment.method }}">
+                                </div>
+                                
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">از حساب</label>
+                                    <div class="text-lg font-semibold text-purple-600 dark:text-purple-400">
+                                        {% if payment.bank_account %}
+                                            {{ payment.bank_account.bank_name }} - {{ payment.bank_account.account_number }}
+                                        {% else %}
+                                            نامشخص
+                                        {% endif %}
+                                    </div>
+                                    <input type="hidden" name="payment_bank_account" value="{{ payment.bank_account.id|default:'' }}">
+                                </div>
+                                
+                                <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                                    <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">تاریخ پرداخت</label>
+                                    <div class="text-lg font-semibold text-orange-600 dark:text-orange-400">{{ payment.paid_at|jalali_datetime }}</div>
+                                    <input type="hidden" name="payment_date" value="{{ payment.paid_at|date:'Y/m/d' }}">
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-end">
+                                <button type="button" onclick="editPaymentRow(this)" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition text-sm">
+                                    ویرایش
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Default message if no payments -->
+                {% if not object or not object.payments.all %}
+                <div class="text-center text-gray-500 dark:text-gray-400 py-4">
+                    <p>برای افزودن پرداخت، روی دکمه "افزودن پرداخت" کلیک کنید</p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Remaining Amount Display -->
+            <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">بدهی باقی‌مانده:</span>
+                    <span id="remaining-due" class="text-lg font-bold text-red-600 dark:text-red-400">0 ریال</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه‌ها -->
+        <div class="flex gap-4 justify-end">
+            <a href="{% url 'service_registration_list' %}" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-semibold rounded-lg transition">انصراف</a>
+            <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">{% if object %}به‌روزرسانی{% else %}ذخیره{% endif %}</button>
+        </div>
+    </form>
+</div>
+
+<!-- Payment Modal -->
+<div id="payment-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white dark:bg-gray-800">
+        <div class="mt-3">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">افزودن پرداخت جدید</h3>
+                <button onclick="closePaymentModal()" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="payment-form">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">مبلغ پرداخت (ریال) <span class="text-red-500">*</span></label>
+                        <input type="text" id="modal-payment-amount" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" placeholder="0" oninput="formatPaymentAmountRealTime(this)" onblur="formatPaymentAmount(this)">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">روش پرداخت <span class="text-red-500">*</span></label>
+                        <select id="modal-payment-method" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200">
+                            <option value="">انتخاب روش...</option>
+                            <option value="cash">نقدی</option>
+                            <option value="card">کارت‌به‌کارت</option>
+                            <option value="pos">دستگاه کارتخوان</option>
+                            <option value="bank">واریز بانکی</option>
+                            <option value="online">درگاه آنلاین</option>
+                            <option value="other">سایر</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">از حساب <span class="text-red-500">*</span></label>
+                        <select id="modal-payment-bank-account" class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" required>
+                            <option value="">انتخاب حساب...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ پرداخت <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="modal-payment-date" class="w-full px-4 py-3 pl-12 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-all duration-200" placeholder="1403/01/01 12:00" required>
+                            <button type="button" class="calendar-icon-btn absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-blue-500 transition cursor-pointer z-10" onclick="toggleCalendar('modal-payment-date')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition">
+                        انصراف
+                    </button>
+                    <button type="button" onclick="savePayment()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+                        ذخیره پرداخت
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// @ts-nocheck
+// eslint-disable-file
+document.addEventListener('DOMContentLoaded', function() {
+    // Taxpayer fields validation
+    const taxpayerNameInput = document.getElementById('id_taxpayer_name');
+    const taxpayerNationalIdInput = document.getElementById('id_taxpayer_national_id');
+    const taxpayerPhoneInput = document.getElementById('id_taxpayer_phone');
+
+    // National ID validation (10 digits)
+    if (taxpayerNationalIdInput) {
+        taxpayerNationalIdInput.addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, ''); // Remove non-digits
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            this.value = value;
+        });
+    }
+
+    // Phone validation (11 digits starting with 09)
+    if (taxpayerPhoneInput) {
+        taxpayerPhoneInput.addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, ''); // Remove non-digits
+            if (value.length > 11) {
+                value = value.substring(0, 11);
+            }
+            this.value = value;
+        });
+    }
+
+    // Service selector change handler
+    const serviceSelector = document.getElementById('service_selector');
+    const serviceNameInput = document.getElementById('id_service_name');
+    const serviceAmountInput = document.getElementById('service_amount');
+    
+    if (serviceSelector && serviceNameInput && serviceAmountInput) {
+        serviceSelector.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const serviceName = selectedOption.value;
+            const basePrice = selectedOption.getAttribute('data-price');
+            
+            if (serviceName) {
+                serviceNameInput.value = serviceName;
+                if (basePrice && basePrice !== '0') {
+                    serviceAmountInput.value = parseInt(basePrice).toLocaleString('fa-IR');
+                }
+                updateRemainingDue();
+            } else {
+                serviceNameInput.value = '';
+                serviceAmountInput.value = '';
+                updateRemainingDue();
+            }
+        });
+        
+        // Auto-select first service if none selected and in create mode
+        if (!serviceSelector.value && serviceSelector.options.length > 1) {
+            serviceSelector.selectedIndex = 1; // Select first service (skip empty option)
+            serviceSelector.dispatchEvent(new Event('change'));
+        }
+    }
+
+    // Format service amount with commas and allow manual input
+    if (serviceAmountInput) {
+        console.log('Service amount input found:', serviceAmountInput);
+        
+        // Make sure the input is editable
+        serviceAmountInput.removeAttribute('readonly');
+        serviceAmountInput.removeAttribute('disabled');
+        serviceAmountInput.style.pointerEvents = 'auto';
+        serviceAmountInput.style.cursor = 'text';
+        
+        // Format function
+        const formatAmount = (input) => {
+            const normalized = window.normalizeDigits ? window.normalizeDigits(input.value) : input.value.replace(/[,\u066C\u066B]/g, '');
+            const cleaned = normalized.replace(/[^\d]/g, '');
+            if (cleaned) {
+                input.value = parseInt(cleaned, 10).toLocaleString('fa-IR');
+            } else {
+                input.value = '';
+            }
+            updateRemainingDue();
+        };
+        
+        // Allow manual input with formatting
+        serviceAmountInput.addEventListener('input', function() {
+            // Keep plain digits while typing; normalize Persian/Arabic digits
+            const normalized = window.normalizeDigits ? window.normalizeDigits(this.value) : this.value.replace(/[,\u066C\u066B]/g, '');
+            const cleaned = normalized.replace(/[^\d]/g, '');
+            this.value = cleaned;
+            updateRemainingDue();
+        });
+        
+        // Format on blur (when user finishes typing)
+        serviceAmountInput.addEventListener('blur', function() { formatAmount(this); });
+        
+        // Format on focus out
+        serviceAmountInput.addEventListener('focusout', function() { formatAmount(this); });
+        
+        // Test click event
+        serviceAmountInput.addEventListener('click', function() {
+            console.log('Click event triggered on service amount input');
+        });
+        
+        // Initial format if there's a value
+        if (serviceAmountInput.value) {
+            formatAmount(serviceAmountInput);
+        }
+        
+        console.log('Service amount input setup complete');
+    } else {
+        console.log('Service amount input not found!');
+    }
+    
+    // Update remaining due on page load
+    updateRemainingDue();
+    
+    // Load existing payments if editing (only if no payment rows rendered yet)
+    const existingPaymentsElement = document.getElementById('existing-payments-data');
+    const paymentsWrapper = document.getElementById('payments-wrapper');
+    if (existingPaymentsElement && paymentsWrapper && paymentsWrapper.querySelectorAll('.payment-row').length === 0) {
+        const paymentElements = existingPaymentsElement.querySelectorAll('div[data-amount]');
+        paymentElements.forEach(paymentElement => {
+            const amount = paymentElement.getAttribute('data-amount');
+            const method = paymentElement.getAttribute('data-method');
+            const date = paymentElement.getAttribute('data-date');
+            const bankId = paymentElement.getAttribute('data-bank-id');
+            
+            setTimeout(() => {
+                addPaymentRow(amount, method, date, bankId);
+            }, 100);
+        });
+    }
+});
+</script>
+
+<!-- Load existing payments if editing -->
+{% if object %}
+<div id="existing-payments-data" style="display: none;">
+    {% for payment in object.payments.all %}
+    <div data-amount="{{ payment.amount|floatformat:0 }}" 
+         data-method="{{ payment.method }}" 
+         data-date="{{ payment.paid_at|date:'Y/m/d' }}" 
+         data-bank-id="{{ payment.bank_account.id|default:'' }}"></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div id="accounts-data" style="display: none;" data-accounts='{% if accounts_json %}{{ accounts_json|safe }}{% else %}[]{% endif %}'></div>
+
+<script>
+
+// Normalize Persian/Arabic-Indic digits to Latin and remove grouping separators (GLOBAL SCOPE)
+function normalizeDigits(input) {
+    if (!input) return '';
+    let s = String(input);
+    // Persian digits \u06F0-\u06F9
+    s = s.replace(/[\u06F0-\u06F9]/g, function(d) { return String(d.charCodeAt(0) - 0x06F0); });
+    // Arabic-Indic digits \u0660-\u0669
+    s = s.replace(/[\u0660-\u0669]/g, function(d) { return String(d.charCodeAt(0) - 0x0660); });
+    // Remove commas (English and Arabic) and Arabic separators
+    s = s.replace(/[\,\u066C\u066B]/g, '');
+    return s;
+}
+
+// Test function availability
+console.log('Global functions available:', {
+    normalizeDigits: typeof normalizeDigits,
+    openPaymentModal: typeof openPaymentModal,
+    closePaymentModal: typeof closePaymentModal,
+    updateRemainingDue: typeof updateRemainingDue,
+    addPaymentRow: typeof addPaymentRow,
+    savePayment: typeof savePayment,
+    removePaymentRow: typeof removePaymentRow,
+    editPaymentRow: typeof editPaymentRow,
+    testAmountInput: typeof testAmountInput,
+    addPersianCalendarFunctionality: typeof addPersianCalendarFunctionality
+});
+
+// Make sure all functions are available globally
+window.normalizeDigits = normalizeDigits;
+window.openPaymentModal = openPaymentModal;
+window.closePaymentModal = closePaymentModal;
+window.updateRemainingDue = updateRemainingDue;
+window.addPaymentRow = addPaymentRow;
+window.savePayment = savePayment;
+window.removePaymentRow = removePaymentRow;
+window.editPaymentRow = editPaymentRow;
+window.testAmountInput = testAmountInput;
+window.addPersianCalendarFunctionality = addPersianCalendarFunctionality;
+
+// Test global availability
+console.log('Global window functions available:', {
+    normalizeDigits: typeof window.normalizeDigits,
+    openPaymentModal: typeof window.openPaymentModal,
+    closePaymentModal: typeof window.closePaymentModal,
+    updateRemainingDue: typeof window.updateRemainingDue,
+    addPaymentRow: typeof window.addPaymentRow,
+    savePayment: typeof window.savePayment,
+    removePaymentRow: typeof window.removePaymentRow,
+    editPaymentRow: typeof window.editPaymentRow,
+    testAmountInput: typeof window.testAmountInput,
+    addPersianCalendarFunctionality: typeof window.addPersianCalendarFunctionality
+});
+
+// فرمت کردن مبلغ به صورت real-time هنگام تایپ
+function formatPaymentAmountRealTime(input) {
+    // ذخیره موقعیت cursor
+    const cursorPosition = input.selectionStart;
+    const valueBeforeCursor = input.value.substring(0, cursorPosition);
+    
+    // شمارش ارقام قبل از cursor
+    const digitsBeforeCursor = valueBeforeCursor.replace(/[^\d]/g, '').length;
+    
+    // حذف همه کاراکترهای غیرعدد (کاما، فاصله، و ...)
+    let value = input.value.replace(/[^\d]/g, '');
+    
+    // اگر مقداری وجود دارد، فرمت کن
+    if (value) {
+        // تبدیل به عدد و فرمت با جداکننده هزارگان (کاما)
+        const formatted = parseInt(value, 10).toLocaleString('en-US');
+        input.value = formatted;
+        
+        // محاسبه موقعیت جدید cursor
+        // می‌خواهیم cursor بعد از همان تعداد ارقام باقی بماند
+        let newPosition = 0;
+        let digitCount = 0;
+        
+        for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) {
+                digitCount++;
+            }
+            // وقتی به تعداد ارقام قبل از cursor رسیدیم، موقعیت cursor را تنظیم می‌کنیم
+            if (digitCount <= digitsBeforeCursor) {
+                newPosition = i + 1;
+            } else {
+                break;
+            }
+        }
+        
+        // اگر تمام ارقام قبل از cursor بودند، cursor را در انتها قرار بده
+        if (digitCount <= digitsBeforeCursor) {
+            newPosition = formatted.length;
+        }
+        
+        // تنظیم cursor در موقعیت جدید
+        setTimeout(() => {
+            input.setSelectionRange(newPosition, newPosition);
+        }, 0);
+    } else {
+        input.value = '';
+    }
+}
+
+// فرمت کردن مبلغ هنگام blur (برای اطمینان از فرمت نهایی)
+function formatPaymentAmount(input) {
+    // Remove all non-digits
+    let value = input.value.replace(/[^\d]/g, '');
+    
+    // Only format if there's a value
+    if (value) {
+        input.value = parseInt(value, 10).toLocaleString('en-US');
+    } else {
+        input.value = '';
+    }
+}
+
+function updateRemainingDue() {
+    try {
+        const serviceAmountInput = document.getElementById('service_amount');
+        const paymentAmounts = document.querySelectorAll('input[name="payment_amount"]');
+        
+        // Get service amount
+        let serviceAmount = 0;
+        if (serviceAmountInput && serviceAmountInput.value) {
+            const normalized = window.normalizeDigits ? window.normalizeDigits(serviceAmountInput.value) : serviceAmountInput.value.replace(/[,\u066C\u066B]/g, '');
+            const cleaned = normalized.replace(/[^\d]/g, '');
+            serviceAmount = parseInt(cleaned) || 0;
+        }
+        
+        console.log('Service amount:', serviceAmount);
+        
+        // Get total payments
+        let totalPayments = 0;
+        paymentAmounts.forEach((input, index) => {
+            if (input.value) {
+                const normalized = window.normalizeDigits ? window.normalizeDigits(input.value) : input.value.replace(/[,\u066C\u066B]/g, '');
+                const cleaned = normalized.replace(/[^\d]/g, '');
+                const amount = parseInt(cleaned) || 0;
+                totalPayments += amount;
+                console.log(`Payment ${index}: ${amount}`);
+            }
+        });
+        
+        console.log('Total payments:', totalPayments);
+        
+        // Calculate remaining
+        let remainingDue = serviceAmount - totalPayments;
+        if (isNaN(remainingDue)) remainingDue = 0;
+        if (remainingDue < 0) remainingDue = 0;
+        
+        console.log('Remaining due:', remainingDue);
+        
+        // Update display
+        const remainingDueElement = document.getElementById('remaining-due');
+        if (remainingDueElement) {
+            remainingDueElement.textContent = remainingDue.toLocaleString('fa-IR') + ' ریال';
+            console.log('Updated remaining due element:', remainingDueElement.textContent);
+        } else {
+            console.error('remaining-due element not found!');
+        }
+        
+        // Show default message if no payments and no service amount
+        const paymentsWrapper = document.getElementById('payments-wrapper');
+        if (paymentsWrapper) {
+            const remainingPayments = paymentsWrapper.querySelectorAll('.payment-row');
+            if (remainingPayments.length === 0 && serviceAmount === 0) {
+                const defaultMessage = paymentsWrapper.querySelector('.text-center');
+                if (!defaultMessage) {
+                    paymentsWrapper.innerHTML = '<div class="text-center text-gray-500 dark:text-gray-400 py-4"><p>برای افزودن پرداخت، روی دکمه "افزودن پرداخت" کلیک کنید</p></div>';
+                }
+            }
+        }
+        
+        console.log('updateRemainingDue completed successfully');
+    } catch (error) {
+        console.error('Error in updateRemainingDue:', error);
+    }
+}
+
+function addPaymentRow(amount = '', method = '', date = '', bankId = '') {
+    console.log('addPaymentRow called with:', { amount, method, date, bankId });
+    
+    try {
+        const paymentsWrapper = document.getElementById('payments-wrapper');
+        if (!paymentsWrapper) {
+            console.error('payments-wrapper not found');
+            return;
+        }
+        
+        // Remove default message if it exists
+        const defaultMessage = paymentsWrapper.querySelector('.text-center');
+        if (defaultMessage) {
+            defaultMessage.remove();
+        }
+        
+        const paymentIndex = paymentsWrapper.querySelectorAll('.payment-row').length;
+        console.log('Payment index:', paymentIndex);
+        
+        // Get bank accounts data
+        const accountsDataElement = document.getElementById('accounts-data');
+        const accountsData = accountsDataElement ? JSON.parse(accountsDataElement.getAttribute('data-accounts')) : [];
+        
+        // Format amount with commas for display
+        const formattedAmount = amount ? parseInt(amount).toLocaleString('fa-IR') : '';
+        
+        // Get method display name
+        const methodNames = {
+            'cash': 'نقدی',
+            'card': 'کارت‌به‌کارت',
+            'pos': 'دستگاه کارتخوان',
+            'bank': 'واریز بانکی',
+            'online': 'درگاه آنلاین',
+            'other': 'سایر'
+        };
+        
+        // Get bank account display name
+        let bankAccountName = 'نامشخص';
+        if (bankId && accountsData) {
+            const selectedAccount = accountsData.find(acc => String(acc.id) === String(bankId));
+            if (selectedAccount) {
+                bankAccountName = `${selectedAccount.bank_name} - ${selectedAccount.account_number}`;
+            }
+        }
+        
+        const paymentRow = document.createElement('div');
+        paymentRow.className = 'payment-row border border-gray-200 dark:border-gray-600 rounded-lg p-4';
+        
+        paymentRow.innerHTML = `
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-lg font-semibold text-gray-800 dark:text-gray-200">پرداخت ${paymentIndex + 1}</h4>
+                    <button type="button" onclick="removePaymentRow(this)" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">مبلغ پرداخت</label>
+                        <div class="text-lg font-semibold text-green-600 dark:text-green-400">${formattedAmount} ریال</div>
+                        <input type="hidden" name="payment_amount" value="${amount}">
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">روش پرداخت</label>
+                        <div class="text-lg font-semibold text-blue-600 dark:text-blue-400">${methodNames[method] || method}</div>
+                        <input type="hidden" name="payment_method" value="${method}">
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">از حساب</label>
+                        <div class="text-lg font-semibold text-purple-600 dark:text-purple-400">${bankAccountName}</div>
+                        <input type="hidden" name="payment_bank_account" value="${bankId}">
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
+                        <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">تاریخ پرداخت</label>
+                        <div class="text-lg font-semibold text-orange-600 dark:text-orange-400">${date}</div>
+                        <input type="hidden" name="payment_date" value="${date}">
+                    </div>
+                </div>
+                
+                <div class="flex justify-end">
+                    <button type="button" onclick="editPaymentRow(this)" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition text-sm">
+                        ویرایش
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        paymentsWrapper.appendChild(paymentRow);
+        console.log('Payment row added successfully');
+        
+        // Update remaining due
+        setTimeout(function() {
+            updateRemainingDue();
+        }, 100);
+        
+        console.log('Payment row processing completed');
+    } catch (error) {
+        console.error('Error in addPaymentRow:', error);
+    }
+}
+
+function savePayment() {
+    try {
+        const amount = document.getElementById('modal-payment-amount').value;
+        const method = document.getElementById('modal-payment-method').value;
+        const bankId = document.getElementById('modal-payment-bank-account').value;
+        const date = document.getElementById('modal-payment-date').value;
+        
+        console.log('Payment data:', { amount, method, bankId, date });
+        
+        // Validation
+        if (!amount || !method || !date) {
+            alert('لطفاً تمام فیلدهای مورد نیاز را پر کنید');
+            return;
+        }
+        
+        // Validate amount is a number
+        const cleanAmount = amount.replace(/[,\u066C\u066B]/g, ''); // Remove both English and Persian commas
+        console.log('Original amount:', amount, 'Clean amount:', cleanAmount);
+        if (isNaN(cleanAmount) || parseFloat(cleanAmount) <= 0) {
+            alert('لطفاً مبلغ معتبر وارد کنید');
+            return;
+        }
+        
+        // Add payment row
+        addPaymentRow(parseInt(cleanAmount), method, date, bankId);
+        
+        // Close modal
+        closePaymentModal();
+        
+        console.log('Payment saved successfully');
+    } catch (error) {
+        console.error('Error in savePayment:', error);
+    }
+}
+
+function removePaymentRow(button) {
+    try {
+        const row = button.closest('.payment-row');
+        if (row) {
+            row.remove();
+            
+            // Update remaining due
+            setTimeout(function() {
+                updateRemainingDue();
+            }, 100);
+        } else {
+            console.error('Payment row not found');
+        }
+    } catch (error) {
+        console.error('Error in removePaymentRow:', error);
+    }
+}
+
+function editPaymentRow(button) {
+    try {
+        const row = button.closest('.payment-row');
+        if (!row) {
+            console.error('Payment row not found');
+            return;
+        }
+        
+        const amountInput = row.querySelector('input[name="payment_amount"]');
+        const methodInput = row.querySelector('input[name="payment_method"]');
+        const bankInput = row.querySelector('input[name="payment_bank_account"]');
+        const dateInput = row.querySelector('input[name="payment_date"]');
+        
+        if (!amountInput || !methodInput || !bankInput || !dateInput) {
+            console.error('Payment input fields not found');
+            return;
+        }
+        
+        const amount = parseInt(amountInput.value) || 0;
+        const method = methodInput.value;
+        const bankId = bankInput.value;
+        const date = dateInput.value;
+        
+        // Remove the row
+        row.remove();
+        
+        // Populate bank accounts first
+        const bankSelect = document.getElementById('modal-payment-bank-account');
+        const accountsDataElement = document.getElementById('accounts-data');
+        const accountsData = accountsDataElement ? JSON.parse(accountsDataElement.getAttribute('data-accounts')) : [];
+        
+        // Clear existing options except the first one
+        bankSelect.innerHTML = '<option value="">انتخاب حساب...</option>';
+        
+        // Add account options
+        if (accountsData && Array.isArray(accountsData)) {
+            accountsData.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = `${account.bank_name} - ${account.account_number}`;
+                bankSelect.appendChild(option);
+            });
+        }
+        
+        // Open modal with current values
+        // فرمت کردن مبلغ برای نمایش
+        const amountFormatted = amount ? parseInt(amount, 10).toLocaleString('en-US') : '';
+        document.getElementById('modal-payment-amount').value = amountFormatted;
+        document.getElementById('modal-payment-method').value = method;
+        document.getElementById('modal-payment-bank-account').value = bankId;
+        document.getElementById('modal-payment-date').value = date;
+        
+        // Show modal
+        document.getElementById('payment-modal').classList.remove('hidden');
+    } catch (error) {
+        console.error('Error in editPaymentRow:', error);
+    }
+}
+
+function openPaymentModal() {
+    console.log('openPaymentModal called');
+    
+    try {
+        // محاسبه مبلغ مانده
+        const serviceAmountInput = document.getElementById('service_amount');
+        const paymentAmounts = document.querySelectorAll('input[name="payment_amount"]');
+        
+        // محاسبه مبلغ خدمت
+        let serviceAmount = 0;
+        if (serviceAmountInput && serviceAmountInput.value) {
+            const normalized = window.normalizeDigits ? window.normalizeDigits(serviceAmountInput.value) : serviceAmountInput.value.replace(/[,\u066C\u066B]/g, '');
+            const cleaned = normalized.replace(/[^\d]/g, '');
+            serviceAmount = parseInt(cleaned) || 0;
+        }
+        
+        // محاسبه مجموع پرداخت‌ها
+        let totalPayments = 0;
+        paymentAmounts.forEach((input) => {
+            if (input.value) {
+                const normalized = window.normalizeDigits ? window.normalizeDigits(input.value) : input.value.replace(/[,\u066C\u066B]/g, '');
+                const cleaned = normalized.replace(/[^\d]/g, '');
+                const amount = parseInt(cleaned) || 0;
+                totalPayments += amount;
+            }
+        });
+        
+        // محاسبه مبلغ مانده
+        let remainingDue = serviceAmount - totalPayments;
+        if (isNaN(remainingDue)) remainingDue = 0;
+        if (remainingDue < 0) remainingDue = 0;
+        
+        // Clear form
+        const amountInput = document.getElementById('modal-payment-amount');
+        const methodInput = document.getElementById('modal-payment-method');
+        const bankInput = document.getElementById('modal-payment-bank-account');
+        const dateInput = document.getElementById('modal-payment-date');
+        
+        // قرار دادن مبلغ مانده در فیلد مبلغ پرداخت (با فرمت)
+        if (amountInput && remainingDue > 0) {
+            amountInput.value = remainingDue.toLocaleString('en-US');
+        } else if (amountInput) {
+            amountInput.value = '';
+        }
+        
+        if (methodInput) methodInput.value = '';
+        if (bankInput) bankInput.value = '';
+        if (dateInput) dateInput.value = '';
+        
+        // Populate bank accounts
+        const bankSelect = document.getElementById('modal-payment-bank-account');
+        const accountsDataElement = document.getElementById('accounts-data');
+        
+        if (bankSelect && accountsDataElement) {
+            const accountsData = JSON.parse(accountsDataElement.getAttribute('data-accounts')) || [];
+            
+            // Clear existing options except the first one
+            bankSelect.innerHTML = '<option value="">انتخاب حساب...</option>';
+            
+            // Add account options
+            if (Array.isArray(accountsData)) {
+                accountsData.forEach(account => {
+                    const option = document.createElement('option');
+                    option.value = account.id;
+                    option.textContent = `${account.bank_name} - ${account.account_number}`;
+                    bankSelect.appendChild(option);
+                });
+            }
+        }
+        
+        // Show modal
+        const modal = document.getElementById('payment-modal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            console.log('Modal shown successfully');
+        } else {
+            console.error('Payment modal not found!');
+        }
+    } catch (error) {
+        console.error('Error in openPaymentModal:', error);
+    }
+}
+
+function closePaymentModal() {
+    console.log('closePaymentModal called');
+    const modal = document.getElementById('payment-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+        console.log('Modal closed successfully');
+    } else {
+        console.error('Payment modal not found!');
+    }
+}
+
+function testAmountInput() {
+    try {
+        const input = document.getElementById('service_amount');
+        if (input) {
+            console.log('Testing amount input...');
+            console.log('Input element:', input);
+            console.log('Input value:', input.value);
+            console.log('Input readonly:', input.readOnly);
+            console.log('Input disabled:', input.disabled);
+            
+            // Try to set a test value
+            input.value = '100000';
+            input.focus();
+            
+            alert('تست انجام شد. مقدار 100000 تنظیم شد. کنسول را بررسی کنید.');
+        } else {
+            alert('فیلد مبلغ خدمت پیدا نشد!');
+        }
+    } catch (error) {
+        console.error('Error in testAmountInput:', error);
+    }
+}
+
+
+// Persian Calendar functions are now in base.html
+
+function addPersianCalendarFunctionality(calendar, dateInput) {
+    try {
+        const persianMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+        let currentYear = new Date().getFullYear() - 621; // Current Persian year
+        let currentMonth = 1; // Persian months start from 1
+        
+        const yearElement = calendar.querySelector('#current-year');
+        const monthElement = calendar.querySelector('#current-month');
+        const daysGrid = calendar.querySelector('#days-grid');
+        
+        if (!yearElement || !monthElement || !daysGrid) {
+            console.error('Calendar elements not found');
+            return;
+        }
+        
+        function updateCalendar() {
+            yearElement.textContent = currentYear;
+            monthElement.textContent = persianMonths[currentMonth - 1];
+            
+            // Clear days grid
+            daysGrid.innerHTML = '';
+            
+            // Persian calendar days in month
+            const daysInMonth = currentMonth <= 6 ? 31 : (currentMonth <= 11 ? 30 : 29);
+            
+            // Add days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'text-center py-2 cursor-pointer hover:bg-blue-100 dark:hover:bg-gray-700 rounded transition';
+                dayCell.textContent = day;
+                dayCell.addEventListener('click', function() {
+                    const selectedDate = `${currentYear}/${String(currentMonth).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+                    dateInput.value = selectedDate;
+                    calendar.classList.add('hidden');
+                });
+                daysGrid.appendChild(dayCell);
+            }
+        }
+        
+        // Event listeners for navigation
+        const prevYear = calendar.querySelector('.prev-year');
+        const nextYear = calendar.querySelector('.next-year');
+        const prevMonth = calendar.querySelector('.prev-month');
+        const nextMonth = calendar.querySelector('.next-month');
+        
+        if (prevYear) {
+            prevYear.addEventListener('click', function() {
+                currentYear--;
+                updateCalendar();
+            });
+        }
+        
+        if (nextYear) {
+            nextYear.addEventListener('click', function() {
+                currentYear++;
+                updateCalendar();
+            });
+        }
+        
+        if (prevMonth) {
+            prevMonth.addEventListener('click', function() {
+                currentMonth--;
+                if (currentMonth < 1) {
+                    currentMonth = 12;
+                    currentYear--;
+                }
+                updateCalendar();
+            });
+        }
+        
+        if (nextMonth) {
+            nextMonth.addEventListener('click', function() {
+                currentMonth++;
+                if (currentMonth > 12) {
+                    currentMonth = 1;
+                    currentYear++;
+                }
+                updateCalendar();
+            });
+        }
+        
+        // Initialize calendar
+        updateCalendar();
+        
+        // Close calendar when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!calendar.contains(event.target) && !dateInput.contains(event.target)) {
+                calendar.classList.add('hidden');
+            }
+        });
+    } catch (error) {
+        console.error('Error in addPersianCalendarFunctionality:', error);
+    }
+}
+
+// Before form submission, remove commas from amount fields
+document.getElementById('service-registration-form').addEventListener('submit', function(e) {
+    console.log('Form submission started');
+    
+    try {
+        // Debug: Check payment data before submission
+        const paymentAmounts = document.querySelectorAll('input[name="payment_amount"]');
+        const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+        const paymentDates = document.querySelectorAll('input[name="payment_date"]');
+        const paymentBanks = document.querySelectorAll('input[name="payment_bank_account"]');
+        
+        console.log('DEBUG - Payment data before submission:');
+        console.log('  payment_amounts:', Array.from(paymentAmounts).map(input => input.value));
+        console.log('  payment_methods:', Array.from(paymentMethods).map(input => input.value));
+        console.log('  payment_dates:', Array.from(paymentDates).map(input => input.value));
+        console.log('  payment_banks:', Array.from(paymentBanks).map(input => input.value));
+        
+        // Check required fields
+        const taxpayerName = document.getElementById('id_taxpayer_name');
+        const taxpayerNationalId = document.getElementById('id_taxpayer_national_id');
+        const serviceName = document.getElementById('id_service_name');
+        
+        if (!taxpayerName.value.trim()) {
+            e.preventDefault();
+            alert('لطفاً نام و نام خانوادگی را وارد کنید');
+            taxpayerName.focus();
+            return false;
+        }
+        
+        // کد ملی اختیاری است
+        
+        if (!serviceName.value.trim()) {
+            e.preventDefault();
+            alert('لطفاً ابتدا خدمت را انتخاب کنید');
+            return false;
+        }
+        
+        const serviceAmountInput = document.getElementById('service_amount');
+        if (!serviceAmountInput.value.trim()) {
+            e.preventDefault();
+            alert('لطفاً مبلغ خدمت را وارد کنید');
+            serviceAmountInput.focus();
+            return false;
+        }
+        
+        if (serviceAmountInput && serviceAmountInput.value) {
+            serviceAmountInput.value = window.normalizeDigits ? window.normalizeDigits(serviceAmountInput.value) : serviceAmountInput.value.replace(/[,\u066C\u066B]/g, '');
+        }
+        
+        const paymentAmountInputs = document.querySelectorAll('input[name="payment_amount"]');
+        paymentAmountInputs.forEach(input => {
+            if (input.value) {
+                input.value = window.normalizeDigits ? window.normalizeDigits(input.value) : input.value.replace(/[,\u066C\u066B]/g, '');
+            }
+        });
+        
+        console.log('Form validation passed, submitting...');
+    } catch (error) {
+        console.error('Error in form submission:', error);
+    }
+});
+</script>
+{% endblock %}

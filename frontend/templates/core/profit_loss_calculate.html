@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}محاسبه سود و زیان{% endblock %}
+{% block page_subtitle %}محاسبه خودکار سود و زیان{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">محاسبه سود و زیان</h1>
+                <p class="text-green-100 text-sm mt-1">محاسبه خودکار بر اساس درآمدها و هزینه‌ها</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="bg-green-50 dark:bg-green-900 border border-green-200 dark:border-green-700 rounded-lg p-4 mb-6">
+        <p class="text-sm text-green-800 dark:text-green-200">
+            💡 این سیستم به‌صورت خودکار سود و زیان را بر اساس درآمدهای ثبت شده (اظهارنامه، خدمات، باربرگ) و هزینه‌ها (هزینه‌های ثبت شده و حقوق) محاسبه می‌کند.
+        </p>
+    </div>
+
+    <!-- Calculate Form -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">انتخاب دوره</h2>
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">عنوان گزارش <span class="text-red-500">*</span></label>
+                    <input type="text" name="title" required placeholder="مثال: گزارش سود و زیان سه‌ماهه اول 1403" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ شروع دوره <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="period_start" name="period_start" placeholder="1403/01/01" required class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                            <button type="button" onclick="toggleCalendar('period_start')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تاریخ پایان دوره <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="period_end" name="period_end" placeholder="1403/12/29" required class="w-full px-4 py-3 pr-10 border border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                            <button type="button" onclick="toggleCalendar('period_end')" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-4 space-x-reverse mt-6">
+                    <a href="{% url 'profit_loss_list' %}" class="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition">انصراف</a>
+                    <button type="submit" class="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition">محاسبه سود و زیان</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Recent Reports -->
+    {% if reports %}
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">گزارش‌های اخیر</h2>
+        <div class="space-y-3">
+            {% for report in reports %}
+            <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <div>
+                    <h3 class="font-medium text-gray-800 dark:text-gray-200">{{ report.title }}</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        {{ report.period_start|jalali_date }} تا {{ report.period_end|jalali_date }}
+                    </p>
+                </div>
+                <a href="{% url 'profit_loss_detail' report.pk %}" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm">
+                    مشاهده
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleCalendar(fieldId) {
+    // Simple calendar toggle - you can integrate with a Persian date picker library
+    alert('تقویم شمسی - لطفاً تاریخ را به فرمت 1403/01/01 وارد کنید');
+}
+</script>
+{% endblock %}
+
+

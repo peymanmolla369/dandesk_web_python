@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load jalali %}
+
+{% block page_title %}مدیریت کاربران{% endblock %}
+{% block page_subtitle %}مدیریت کاربران سیستم{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl shadow-lg p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">لیست کاربران</h1>
+                    <p class="text-blue-100 text-sm mt-1">مدیریت و نظارت بر کاربران سیستم</p>
+                </div>
+            </div>
+            <a href="{% url 'user_create' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                افزودن کاربر جدید
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کل کاربران</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ total_users }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-green-100 dark:bg-green-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کاربران فعال</p>
+                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ active_users }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+            <div class="flex items-center">
+                <div class="bg-yellow-100 dark:bg-yellow-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <div class="mr-4">
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کاربران مدیر</p>
+                    <p class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{{ staff_users }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جستجو</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="نام کاربری، نام، ایمیل..." class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">وضعیت فعال</label>
+                <select name="is_active" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="">همه</option>
+                    <option value="true" {% if request.GET.is_active == 'true' %}selected{% endif %}>فعال</option>
+                    <option value="false" {% if request.GET.is_active == 'false' %}selected{% endif %}>غیرفعال</option>
+                </select>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نوع کاربر</label>
+                <select name="is_staff" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="">همه</option>
+                    <option value="true" {% if request.GET.is_staff == 'true' %}selected{% endif %}>مدیر</option>
+                    <option value="false" {% if request.GET.is_staff == 'false' %}selected{% endif %}>عادی</option>
+                </select>
+            </div>
+            
+            <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-200 shadow-md hover:shadow-lg">
+                    جستجو
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-800">
+                    <tr>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نام کاربری</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نام کامل</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">ایمیل</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">رمز عبور</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">وضعیت</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نوع</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">تاریخ عضویت</th>
+                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for user_obj in users %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100 font-medium">{{ user_obj.username }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">{{ user_obj.get_full_name|default:"-" }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">{{ user_obj.email|default:"-" }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if user_obj.has_usable_password %}
+                                {% if user_obj.profile and user_obj.profile.plain_password %}
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-3 py-1 rounded text-xs font-mono bg-gray-100 dark:bg-gray-600 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-500">{{ user_obj.profile.plain_password }}</span>
+                                        <button type="button" onclick="copyPassword({{ user_obj.pk }}, '{{ user_obj.username }}')" class="text-xs text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300 transition" title="کپی رمز عبور">
+                                            <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                {% else %}
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300">رمز در دسترس نیست</span>
+                                        <a href="{% url 'user_update' user_obj.pk %}" class="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition underline" title="برای نمایش رمز، یک‌بار رمز کاربر را تغییر دهید">
+                                            تغییر رمز
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-300">بدون رمز</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if user_obj.is_active %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">فعال</span>
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if user_obj.is_superuser %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300">سوپر ادمین</span>
+                            {% elif user_obj.is_staff %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">مدیر</span>
+                            {% else %}
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-300">کاربر عادی</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-400">{{ user_obj.date_joined|jalali_datetime:"%Y/%m/%d" }}</td>
+                        <td class="px-6 py-4 text-sm text-center">
+                            <div class="flex items-center justify-center space-x-2 space-x-reverse">
+                                <a href="{% url 'user_detail' user_obj.pk %}" class="p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg transition" title="مشاهده">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'user_update' user_obj.pk %}" class="p-2 text-green-600 hover:bg-green-100 dark:hover:bg-green-900 rounded-lg transition" title="ویرایش">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'user_delete' user_obj.pk %}" class="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition" title="حذف">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                            کاربری یافت نشد.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="flex justify-center items-center space-x-2 space-x-reverse">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.is_active %}&is_active={{ request.GET.is_active }}{% endif %}{% if request.GET.is_staff %}&is_staff={{ request.GET.is_staff }}{% endif %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                قبلی
+            </a>
+        {% endif %}
+        
+        <span class="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg">
+            صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.is_active %}&is_active={{ request.GET.is_active }}{% endif %}{% if request.GET.is_staff %}&is_staff={{ request.GET.is_staff }}{% endif %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                بعدی
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// کپی رمز عبور کاربر
+const userPasswords = {
+    {% for user_obj in users %}
+    {% if user_obj.profile.plain_password %}
+    {{ user_obj.pk }}: '{{ user_obj.profile.plain_password }}',
+    {% else %}
+    {{ user_obj.pk }}: null,
+    {% endif %}
+    {% endfor %}
+};
+
+function copyPassword(userId, username) {
+    const password = userPasswords[userId];
+    if (password) {
+        navigator.clipboard.writeText(password).then(() => {
+            alert('رمز عبور کپی شد: ' + password);
+        });
+    } else {
+        alert('رمز عبور برای این کاربر در دسترس نیست');
+    }
+}
+</script>
+{% endblock %}
+

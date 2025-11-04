@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}حساب‌های بانکی{% endblock %}
+{% block page_subtitle %}مدیریت حساب‌های بانکی{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-gradient-to-r from-green-600 to-teal-600 rounded-xl shadow-lg p-6" data-aos="fade-down">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">حساب‌های بانکی</h1>
+                    <p class="text-indigo-100 text-sm mt-1">لیست حساب‌ها و جزئیات</p>
+                </div>
+            </div>
+            <a href="{% url 'bank_account_create' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"/></svg>
+                افزودن حساب
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Stats Card -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6" data-aos="fade-up">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">آمار حساب‌های بانکی</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">تعداد کل حساب‌ها</div>
+                <div class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ total_accounts }}</div>
+            </div>
+            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">حساب‌های فعال</div>
+                <div class="text-2xl font-bold text-green-600 dark:text-green-400">{{ active_accounts }}</div>
+            </div>
+            <div class="rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">جمع موجودی اولیه</div>
+                <div class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ total_initial_balance|floatformat:0|format_number_with_commas }} ریال</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6" data-aos="fade-up">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                <svg class="w-5 h-5 ml-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                جستجو و فیلتر
+            </h3>
+        </div>
+        <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">جستجو</label>
+                <input type="text" name="search" value="{{ request.GET.search }}" placeholder="نام بانک، نام حساب، شماره حساب..." class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">وضعیت</label>
+                <select name="status" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    <option value="">همه</option>
+                    <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>فعال</option>
+                    <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>غیرفعال</option>
+                </select>
+            </div>
+            <div class="md:col-span-2 lg:col-span-4 flex gap-2">
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition">جستجو</button>
+                <a href="{% url 'bank_account_list' %}" class="px-6 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg transition">پاک کردن</a>
+            </div>
+        </form>
+    </div>
+        <div class="overflow-x-auto">
+            <table class="w-full" id="bank-accounts-table">
+                <thead class="bg-gray-100 dark:bg-gray-700">
+                    <tr>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">بانک</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نام حساب</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">شماره حساب</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">شبا</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">کارت</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">موبایل پیامک</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">موجودی اولیه</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">وضعیت</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">تاریخ ثبت</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for acc in accounts %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-6 py-4">{{ acc.bank_name }}</td>
+                        <td class="px-6 py-4">{{ acc.account_name }}</td>
+                        <td class="px-6 py-4">{{ acc.account_number }}</td>
+                        <td class="px-6 py-4">
+                            {% if acc.iban %}
+                                {% with last4=acc.iban|slice:"-4:" %}
+                                    <span dir="ltr" class="font-mono">IR••••••••••••••{{ last4 }}</span>
+                                {% endwith %}
+                            {% else %}-{% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if acc.card_number %}
+                                {% with last4=acc.card_number|slice:"-4:" %}
+                                    <span dir="ltr" class="font-mono">•••• •••• •••• {{ last4 }}</span>
+                                {% endwith %}
+                            {% else %}-{% endif %}
+                        </td>
+                        <td class="px-6 py-4">{{ acc.sms_phone|default:'-' }}</td>
+                        <td class="px-6 py-4"><span dir="ltr" class="font-mono">{{ acc.initial_balance|format_number_with_commas }}</span></td>
+                        <td class="px-6 py-4">
+                            {% if acc.is_active %}
+                                <span class="px-2 py-1 text-xs rounded bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300">فعال</span>
+                            {% else %}
+                                <span class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-300">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{{ acc.created_at|jalali_datetime:"%Y/%m/%d" }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex gap-2">
+                                <a href="{% url 'bank_account_update' acc.pk %}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </a>
+                                <a href="{% url 'bank_account_delete' acc.pk %}" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300" onclick="return confirm('آیا از حذف این حساب اطمینان دارید؟')">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center">
+                                <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"/>
+                                </svg>
+                                <p class="text-gray-500 dark:text-gray-400 text-lg">حسابی ثبت نشده است</p>
+                                <p class="text-gray-400 dark:text-gray-500 text-sm mt-1">برای شروع، یک حساب بانکی جدید اضافه کنید</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

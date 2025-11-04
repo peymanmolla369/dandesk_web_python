@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}دندسک - زنبور زرد{% endblock %}</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN - با نسخه مشخص برای جلوگیری از کش -->
+    <script src="https://cdn.tailwindcss.com?v=3.4.0"></script>
+    <script>
+        // Tailwind Configuration
+        (function() {
+            function setupTailwind() {
+                if (typeof tailwind !== 'undefined') {
+                    tailwind.config = {
+                        darkMode: 'class',
+                        theme: {
+                            extend: {
+                                colors: {
+                                    primary: '#FACC15',
+                                    secondary: '#6B7280',
+                                }
+                            }
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
+            
+            // Try immediately
+            if (!setupTailwind()) {
+                // Retry after script loads
+                setTimeout(function() {
+                    if (!setupTailwind()) {
+                        // Final retry
+                        setTimeout(setupTailwind, 200);
+                    }
+                }, 50);
+            }
+        })();
+    </script>
+    
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <style>
+        /* Critical styles fallback */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
+            font-size: 0.875rem; /* 14px instead of default 16px */
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Adjust font sizes proportionally */
+        h1 { font-size: 1.5rem; } /* 24px */
+        h2 { font-size: 1.25rem; } /* 20px */
+        h3 { font-size: 1.125rem; } /* 18px */
+        h4 { font-size: 1rem; } /* 16px */
+        h5 { font-size: 0.875rem; } /* 14px */
+        h6 { font-size: 0.75rem; } /* 12px */
+        
+        /* Adjust text sizes */
+        .text-xs { font-size: 0.625rem; } /* 10px */
+        .text-sm { font-size: 0.75rem; } /* 12px */
+        .text-base { font-size: 0.875rem; } /* 14px */
+        .text-lg { font-size: 1rem; } /* 16px */
+        .text-xl { font-size: 1.125rem; } /* 18px */
+        .text-2xl { font-size: 1.25rem; } /* 20px */
+        .text-3xl { font-size: 1.5rem; } /* 24px */
+        
+        .bee-pattern {
+            background-image: 
+                repeating-linear-gradient(120deg, rgba(250, 204, 21, 0.05) 0px, rgba(250, 204, 21, 0.05) 1px, transparent 1px, transparent 60px),
+                repeating-linear-gradient(60deg, rgba(250, 204, 21, 0.05) 0px, rgba(250, 204, 21, 0.05) 1px, transparent 1px, transparent 60px),
+                linear-gradient(90deg, #ffffff, #fafafa);
+        }
+        
+        /* Hamburger Menu Styles */
+        .hamburger-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 320px;
+            height: 100vh;
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            transition: right 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hamburger-menu.open {
+            right: 0;
+        }
+        
+        .hamburger-btn {
+            width: 32px;
+            height: 24px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .hamburger-btn span {
+            display: block;
+            position: absolute;
+            height: 3px;
+            width: 100%;
+            background: #FACC15;
+            border-radius: 3px;
+            opacity: 1;
+            left: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .hamburger-btn span:nth-child(1) {
+            top: 0px;
+        }
+        
+        .hamburger-btn span:nth-child(2) {
+            top: 10px;
+        }
+        
+        .hamburger-btn span:nth-child(3) {
+            top: 20px;
+        }
+        
+        .hamburger-btn.active span:nth-child(1) {
+            top: 10px;
+            transform: rotate(135deg);
+        }
+        
+        .hamburger-btn.active span:nth-child(2) {
+            opacity: 0;
+            left: -60px;
+        }
+        
+        .hamburger-btn.active span:nth-child(3) {
+            top: 10px;
+            transform: rotate(-135deg);
+        }
+        
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .menu-item {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            right: -100%;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(250, 204, 21, 0.2), transparent);
+            transition: right 0.5s ease;
+        }
+        
+        .menu-item:hover::before {
+            right: 100%;
+        }
+        
+        .menu-item:hover {
+            background: rgba(250, 204, 21, 0.1);
+            transform: translateX(-5px);
+            border-right: 3px solid #FACC15;
+        }
+        
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), transparent);
+            border-right: 3px solid #FACC15;
+        }
+        
+        .bee-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .submenu.open {
+            max-height: 1000px;
+        }
+        
+        .submenu-item {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .submenu.open .submenu-item {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .submenu-item:nth-child(1) { transition-delay: 0.1s; }
+        .submenu-item:nth-child(2) { transition-delay: 0.2s; }
+        .submenu-item:nth-child(3) { transition-delay: 0.3s; }
+        .submenu-item:nth-child(4) { transition-delay: 0.4s; }
+        .submenu-item:nth-child(5) { transition-delay: 0.5s; }
+        
+        .sidebar-active {
+            background-color: #FACC15;
+            color: #000;
+            font-weight: 600;
+        }
+        
+        .hover-bee:hover {
+            background-color: #FDE68A;
+            transform: translateX(-5px);
+            transition: all 0.3s ease;
+        }
+
+        /* Dark mode overrides to harmonize text/backgrounds */
+        .dark .bg-white { background-color: #1f2937 !important; }       /* gray-800 */
+        .dark .bg-gray-50 { background-color: #1f2937 !important; }
+        .dark .bg-gray-100 { background-color: #374151 !important; }    /* gray-700 */
+        .dark .text-gray-800 { color: #e5e7eb !important; }             /* gray-200 */
+        .dark .text-gray-700 { color: #e5e7eb !important; }
+        .dark .text-gray-600 { color: #d1d5db !important; }             /* gray-300 */
+        .dark .text-gray-500 { color: #9ca3af !important; }             /* gray-400 */
+        .dark .border-gray-200 { border-color: #374151 !important; }    /* gray-700 */
+        .dark .border-gray-300 { border-color: #4b5563 !important; }    /* gray-600 */
+        .dark .bg-blue-100 { background-color: #1e3a8a22 !important; }
+        .dark .bg-green-100 { background-color: #065f4622 !important; }
+        .dark .bg-purple-100 { background-color: #5b21b622 !important; }
+        .dark .bg-red-100 { background-color: #7f1d1d22 !important; }
+        .dark .bg-orange-100 { background-color: #7c2d1222 !important; }
+        .dark .bg-yellow-100 { background-color: #854d0e22 !important; }
+        /* Sidebar hover in dark */
+        .dark .hover-bee:hover { background-color: rgba(250, 204, 21, 0.2); }
+
+        /* Responsive sidebar styles */
+        #sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        /* Desktop styles */
+        @media (min-width: 1024px) {
+            #sidebar {
+                width: 16rem;
+                position: relative;
+                transform: translateX(0);
+                transition: width 0.3s ease;
+            }
+            #sidebar[data-collapsed="true"] {
+                width: 4rem !important;
+            }
+            #sidebar[data-collapsed="true"] .sidebar-text {
+                opacity: 0;
+                transform: translateX(10px);
+                pointer-events: none;
+                transition: opacity 0.3s ease, transform 0.3s ease;
+            }
+            #sidebar[data-collapsed="true"] .sidebar-text,
+            #sidebar[data-collapsed="true"] h3,
+            #sidebar[data-collapsed="true"] .menu-section-header .sidebar-text {
+                display: none !important;
+            }
+            #sidebar[data-collapsed="true"] .menu-section-header {
+                display: none !important;
+            }
+            #sidebar[data-collapsed="true"] a {
+                justify-content: center;
+                padding: 0.75rem 1rem;
+            }
+            #sidebar[data-collapsed="true"] a span:first-child {
+                margin-left: 0 !important;
+            }
+            #sidebar[data-collapsed="true"] .menu-section-header {
+                justify-content: center;
+                padding: 0.75rem 1rem;
+            }
+            #sidebar[data-collapsed="true"] .menu-section-header svg {
+                display: none;
+            }
+            #sidebar[data-collapsed="true"] .menu-section-items {
+                display: none !important;
+            }
+            #sidebar[data-collapsed="true"] .mt-6 {
+                margin-top: 0.5rem;
+            }
+            #sidebar[data-collapsed="true"] .p-4 {
+                padding: 0.5rem;
+            }
+            
+        }
+        
+        /* Tablet styles */
+        @media (max-width: 1023px) and (min-width: 768px) {
+            #sidebar {
+                width: 16rem;
+                position: fixed;
+                top: 0;
+                right: 0;
+                height: 100vh;
+                z-index: 50;
+                transform: translateX(100%);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+            #sidebar[data-collapsed="true"] {
+                width: 16rem !important;
+            }
+        }
+        
+        /* Mobile styles */
+        @media (max-width: 767px) {
+            #sidebar {
+                width: 100vw;
+                position: fixed;
+                top: 0;
+                right: 0;
+                height: 100vh;
+                z-index: 50;
+                transform: translateX(100%);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+            #sidebar[data-collapsed="true"] {
+                width: 100vw !important;
+            }
+        }
+        
+        .sidebar-text {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        
+        /* Ensure complete collapse on desktop */
+        @media (min-width: 1024px) {
+            #sidebar[data-collapsed="true"] {
+                min-width: 4rem !important;
+                max-width: 4rem !important;
+            }
+            #sidebar[data-collapsed="true"] * {
+                transition: all 0.3s ease;
+            }
+            
+            /* Position desktop menu button */
+            #desktop-menu-toggle {
+                position: fixed;
+                top: 1.5rem;
+                right: 17rem; /* Next to sidebar when expanded */
+                z-index: 50;
+                transition: right 0.3s ease, opacity 0.3s ease, visibility 0.3s ease;
+            }
+            
+            /* Adjust button position when sidebar is collapsed */
+            #sidebar[data-collapsed="true"] ~ #desktop-menu-toggle {
+                right: 5rem; /* Next to collapsed sidebar */
+            }
+            
+            /* Add more margin to header title on desktop */
+            @media (min-width: 1024px) {
+                .header-title {
+                    margin-right: 18rem;
+                }
+            }
+        }
+
+        /* Accordion menu styles */
+        .menu-section-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .menu-section-items.active {
+            max-height: 1000px;
+            transition: max-height 0.5s ease-in;
+        }
+        .menu-section-header {
+            cursor: pointer;
+            user-select: none;
+        }
+        .menu-arrow {
+            transition: transform 0.3s ease;
+        }
+        .menu-arrow.rotate {
+            transform: rotate(180deg);
+        }
+    </style>
+    <script>
+        // Theme handling
+        const applyTheme = () => {
+            const saved = localStorage.getItem('theme') || 'light';
+            const root = document.documentElement;
+            console.log('Applying theme:', saved); // Debug log
+            if (saved === 'dark') {
+                root.classList.add('dark');
+                console.log('Dark class added'); // Debug log
+            } else {
+                root.classList.remove('dark');
+                console.log('Dark class removed'); // Debug log
+            }
+        };
+        
+        // Apply theme on page load
+        applyTheme();
+        
+        const toggleTheme = () => {
+            const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('theme', next);
+            applyTheme();
+        };
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 dark:text-gray-100 bee-pattern transition-colors duration-300" id="body">
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleHamburgerMenu()"></div>
+    
+    <!-- Hamburger Menu -->
+    <div class="hamburger-menu" id="hamburgerMenu">
+        <!-- Menu Header -->
+        <div class="p-6 bg-gradient-to-br from-yellow-500 to-yellow-600 border-b-4 border-yellow-400">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-3xl shadow-lg bee-icon">
+                        🐝
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">دندسک</h1>
+                        <p class="text-sm text-gray-800">سیستم مدیریت مالیات</p>
+                    </div>
+                </div>
+                <button class="hamburger-btn active" onclick="toggleHamburgerMenu()" id="hamburgerBtnClose">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Items -->
+        <nav class="p-4">
+            <!-- Dashboard -->
+            <a href="{% url 'dashboard' %}" class="menu-item block px-4 py-4 rounded-xl mb-2 text-white {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <span class="text-2xl">📊</span>
+                    <span class="font-semibold">داشبورد</span>
+                </div>
+            </a>
+
+            <!-- خدمات مالیاتی -->
+            {% if perms.core.view_taxpayer or perms.core.view_performancedeclaration or perms.core.view_vatdeclaration or perms.core.view_objection or perms.core.view_declarationappointment %}
+            <div class="mb-2">
+                <button class="menu-item w-full px-4 py-4 rounded-xl text-white text-right" onclick="toggleSubmenu('taxServices')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <span class="text-2xl">💼</span>
+                            <span class="font-semibold">خدمات مالیاتی</span>
+                        </div>
+                        <svg class="w-5 h-5 transition-transform duration-300" id="arrow-taxServices" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </button>
+                <div class="submenu pr-6" id="submenu-taxServices">
+                    {% if perms.core.view_taxpayer %}
+                    <a href="{% url 'taxpayer_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'taxpayer' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>👥</span>
+                            <span>اطلاعات مودیان</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_performancedeclaration %}
+                    <a href="{% url 'performance_declaration_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'performance-declaration' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📋</span>
+                            <span>اظهارنامه‌های عملکرد</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_vatdeclaration %}
+                    <a href="{% url 'vat_declaration_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'vat-declaration' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📑</span>
+                            <span>اظهارنامه‌های ارزش افزوده</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_objection %}
+                    <a href="{% url 'objection_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'objection' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>⚖️</span>
+                            <span>اعتراضات</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_declarationappointment %}
+                    <a href="{% url 'appointment_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'appointment' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📅</span>
+                            <span>نوبت‌دهی اظهارنامه</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- خدمات اینترنتی -->
+            {% if perms.core.view_servicedefinition or perms.core.view_serviceregistration or perms.core.view_waybill %}
+            <div class="mb-2">
+                <button class="menu-item w-full px-4 py-4 rounded-xl text-white text-right" onclick="toggleSubmenu('onlineServices')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <span class="text-2xl">🌐</span>
+                            <span class="font-semibold">خدمات اینترنتی</span>
+                        </div>
+                        <svg class="w-5 h-5 transition-transform duration-300" id="arrow-onlineServices" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </button>
+                <div class="submenu pr-6" id="submenu-onlineServices">
+                    {% if perms.core.view_baseinfo %}
+                    <a href="{% url 'baseinfo_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'baseinfo' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>💾</span>
+                            <span>اطلاعات پایه</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_servicedefinition %}
+                    <a href="{% url 'service_definition_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'service-definitions' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📦</span>
+                            <span>تعریف خدمات</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_serviceregistration %}
+                    <a href="{% url 'service_registration_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'service' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📝</span>
+                            <span>ثبت خدمات</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_waybill %}
+                    <a href="{% url 'waybill_dashboard' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'waybill' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>🚚</span>
+                            <span>مدیریت باربرگ</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- گزارشات -->
+            {% if perms.core.view_performancedeclaration or perms.core.view_vatdeclaration %}
+            <div class="mb-2">
+                <button class="menu-item w-full px-4 py-4 rounded-xl text-white text-right" onclick="toggleSubmenu('reports')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <span class="text-2xl">📊</span>
+                            <span class="font-semibold">گزارشات</span>
+                        </div>
+                        <svg class="w-5 h-5 transition-transform duration-300" id="arrow-reports" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </button>
+                <div class="submenu pr-6" id="submenu-reports">
+                    {% if perms.core.view_performancedeclaration %}
+                    <a href="{% url 'report_performance' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'report' in request.path and 'performance' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📋</span>
+                            <span>گزارش عملکرد</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_vatdeclaration %}
+                    <a href="{% url 'report_vat' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'report' in request.path and 'vat' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📈</span>
+                            <span>گزارش ارزش افزوده</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- هزینه ها -->
+            {% if perms.core.view_costbaseinfo or perms.core.view_costregistration %}
+            <div class="mb-2">
+                <button class="menu-item w-full px-4 py-4 rounded-xl text-white text-right" onclick="toggleSubmenu('costs')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <span class="text-2xl">💳</span>
+                            <span class="font-semibold">هزینه ها</span>
+                        </div>
+                        <svg class="w-5 h-5 transition-transform duration-300" id="arrow-costs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </button>
+                <div class="submenu pr-6" id="submenu-costs">
+                    {% if perms.core.view_costbaseinfo %}
+                    <a href="{% url 'cost_baseinfo_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'costs' in request.path and 'baseinfo' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>💾</span>
+                            <span>اطلاعات پایه</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_costregistration %}
+                    <a href="{% url 'cost_registration_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'costs' in request.path and 'registrations' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>💰</span>
+                            <span>ثبت هزینه ها</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- مدیریت مالی -->
+            {% if perms.core.view_bankaccount or perms.core.view_servicetype or perms.core.view_usercommission or perms.core.view_usersalary or perms.core.view_profitlossreport %}
+            <div class="mb-2">
+                <button class="menu-item w-full px-4 py-4 rounded-xl text-white text-right" onclick="toggleSubmenu('finance')">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3 space-x-reverse">
+                            <span class="text-2xl">💼</span>
+                            <span class="font-semibold">مدیریت مالی</span>
+                        </div>
+                        <svg class="w-5 h-5 transition-transform duration-300" id="arrow-finance" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </button>
+                <div class="submenu pr-6" id="submenu-finance">
+                    {% if perms.core.view_bankaccount %}
+                    <a href="{% url 'bank_account_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'finance' in request.path and 'bank-accounts' in request.path and 'balance' not in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>🏦</span>
+                            <span>حساب‌های بانکی</span>
+                        </div>
+                    </a>
+                    <a href="{% url 'bank_account_balance' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'balance' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>💳</span>
+                            <span>موجودی حساب‌ها</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_servicetype %}
+                    <a href="{% url 'service_type_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'service-types' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>🏷️</span>
+                            <span>انواع خدمات</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_usercommission %}
+                    <a href="{% url 'user_commission_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'commissions' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>💰</span>
+                            <span>کمیسیون‌های کاربران</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_usersalary %}
+                    <a href="{% url 'user_salary_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'salaries' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>💵</span>
+                            <span>گزارش حقوق</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.core.view_profitlossreport %}
+                    <a href="{% url 'profit_loss_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'profit-loss' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>📊</span>
+                            <span>سود و زیان</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- تنظیمات -->
+            {% if perms.core.change_alertsettings %}
+            <div class="mb-2">
+            <a href="{% url 'settings' %}" class="menu-item block px-4 py-4 rounded-xl mb-2 text-white {% if 'settings' in request.path %}active{% endif %}">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <span class="text-2xl">⚙️</span>
+                    <span class="font-semibold">تنظیمات</span>
+                </div>
+            </a>
+            {% endif %}
+
+                <!-- زیرمنوی تنظیمات -->
+                {% if perms.core.change_alertsettings %}
+                {% if 'settings' in request.path or 'user' in request.path or 'group' in request.path %}
+                <div class="mr-8 mt-2 space-y-1">
+                    {% if perms.auth.view_user %}
+                    <a href="{% url 'user_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'user' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>👥</span>
+                            <span>مدیریت کاربران</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                    {% if perms.auth.view_group %}
+                    <a href="{% url 'group_list' %}" class="submenu-item menu-item block px-4 py-3 rounded-lg mb-1 text-gray-300 text-sm {% if 'group' in request.path %}active{% endif %}">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span>🔐</span>
+                            <span>گروه‌های کاربری</span>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </nav>
+    </div>
+    
+    <div class="flex flex-col h-screen overflow-hidden w-full">
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Bar -->
+            <header class="bg-white dark:bg-gray-800 shadow-md z-10">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <!-- Hamburger Menu Button -->
+                        <button class="hamburger-btn" onclick="toggleHamburgerMenu()" id="hamburgerBtn">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </button>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100">{% block page_title %}دندسک{% endblock %}</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{% block page_subtitle %}سیستم مدیریت مالیات و خدمات اینترنتی{% endblock %}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <!-- Back Button -->
+                        <button onclick="goBack()" id="headerBackBtn" class="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition flex items-center gap-2 shadow-md hover:shadow-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            <span>بازگشت</span>
+                        </button>
+                        <button onclick="toggleTheme()" class="px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-600 transition">
+                            🌓 حالت تیره
+                        </button>
+                        {% if user.is_authenticated %}
+                        <div class="text-left">
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ user.get_full_name|default:user.username }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{% if user.is_staff %}مدیر{% else %}کاربر{% endif %}</p>
+                        </div>
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                            👤
+                        </div>
+                        <form method="post" action="{% url 'logout' %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600 transition">
+                                خروج
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition">
+                            ورود
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="flex-1 overflow-y-auto p-6 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+                <!-- Messages -->
+                {% if messages %}
+                    <div class="mb-6 space-y-2">
+                        {% for message in messages %}
+                            <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 dark:bg-green-900 border-green-400 dark:border-green-600 text-green-800 dark:text-green-200{% elif message.tags == 'error' %}bg-red-100 dark:bg-red-900 border-red-400 dark:border-red-600 text-red-800 dark:text-red-200{% else %}bg-blue-100 dark:bg-blue-900 border-blue-400 dark:border-blue-600 text-blue-800 dark:text-blue-200{% endif %} border-r-4">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Page Content -->
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-6 py-4">
+                <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
+                    <p>© 2025 دندسک (زنبور زرد) - سیستم مدیریت مالیات و خدمات</p>
+                    <p>نسخه 1.0.0</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-[9999] hidden flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-8 flex flex-col items-center min-w-[280px]">
+            <div class="relative w-20 h-20 mb-4">
+                <div class="absolute inset-0 border-4 border-blue-200 dark:border-blue-800 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-blue-600 dark:border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+            </div>
+            <p class="text-lg font-semibold text-gray-900 dark:text-gray-100" id="loadingMessage">در حال بارگذاری...</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">لطفاً صبر کنید</p>
+        </div>
+    </div>
+
+    <!-- Floating Back Button -->
+    <button onclick="goBack()" id="floatingBackBtn" class="fixed bottom-6 left-6 z-50 bg-blue-500 hover:bg-blue-600 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 flex items-center justify-center" title="بازگشت به صفحه قبل">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+    </button>
+
+    <style>
+        #floatingBackBtn {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 768px) {
+            #floatingBackBtn {
+                bottom: 20px;
+                left: 20px;
+                padding: 12px;
+            }
+        }
+    </style>
+
+    <script>
+        function goBack() {
+            // بررسی اینکه آیا تاریخچه وجود دارد یا نه
+            if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.hostname) !== -1) {
+                window.history.back();
+            } else {
+                // اگر history وجود نداشت یا از خارج آمده، به داشبورد برو
+                {% if user.is_authenticated %}
+                window.location.href = '{% url "dashboard" %}';
+                {% else %}
+                window.location.href = '{% url "login" %}';
+                {% endif %}
+            }
+        }
+        
+        // مخفی کردن دکمه در صفحه داشبورد و لاگین
+        document.addEventListener('DOMContentLoaded', function() {
+            const floatingBtn = document.getElementById('floatingBackBtn');
+            const headerBtn = document.getElementById('headerBackBtn');
+            
+            // اگر در صفحه داشبورد یا لاگین هستیم، دکمه را مخفی کن
+            const currentPath = window.location.pathname;
+            const dashboardPath = '{% url "dashboard" %}';
+            const loginPath = '{% url "login" %}';
+            
+            if (currentPath === '/' || currentPath === dashboardPath || currentPath === loginPath) {
+                if (floatingBtn) floatingBtn.style.display = 'none';
+                if (headerBtn) headerBtn.style.display = 'none';
+            }
+        });
+    </script>
+
+    <!-- Loading Manager Script -->
+    <script>
+        // تابع‌های مدیریت Loading (Global)
+        window.showLoading = function(message) {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                const messageEl = document.getElementById('loadingMessage');
+                if (messageEl && message) {
+                    messageEl.textContent = message;
+                }
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+        };
+
+        window.hideLoading = function() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+        };
+
+        // نمایش Loading برای تمام فرم‌ها
+        document.addEventListener('DOMContentLoaded', function() {
+            // تمام فرم‌های صفحه
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    // فقط برای فرم‌هایی که action دارند (نه فرم‌های جستجو)
+                    if (form.action && !form.action.includes('#') && form.method.toLowerCase() !== 'get') {
+                        // تشخیص نوع فرم بر اساس action
+                        let message = 'در حال ذخیره...';
+                        if (form.action.includes('delete')) {
+                            message = 'در حال حذف...';
+                        } else if (form.action.includes('calculate') || form.action.includes('recalculate')) {
+                            message = 'در حال محاسبه...';
+                        } else if (form.action.includes('pay') || form.action.includes('payment')) {
+                            message = 'در حال پردازش پرداخت...';
+                        }
+                        window.showLoading(message);
+                    }
+                });
+            });
+
+            // نمایش Loading برای لینک‌هایی که به صفحات دیگر می‌روند
+            const links = document.querySelectorAll('a[href]:not([href^="#"]):not([href^="javascript:"]):not([href^="mailto:"]):not([href^="tel:"])');
+            links.forEach(link => {
+                // فقط برای لینک‌های داخلی
+                if (link.href && (link.href.includes(window.location.hostname) || link.href.startsWith('/'))) {
+                    link.addEventListener('click', function(e) {
+                        // اگر لینک با target="_blank" باشد، نیازی به loading نیست
+                        if (!link.target || link.target === '_self') {
+                            // فقط برای لینک‌هایی که form نیستند (دکمه‌های submit فرم‌ها)
+                            if (!link.closest('form')) {
+                                let message = 'در حال بارگذاری...';
+                                if (link.href.includes('delete')) {
+                                    message = 'در حال حذف...';
+                                } else if (link.href.includes('print') || link.href.includes('export')) {
+                                    message = 'در حال آماده‌سازی...';
+                                }
+                                window.showLoading(message);
+                            }
+                        }
+                    });
+                }
+            });
+
+            // مخفی کردن Loading پس از بارگذاری کامل صفحه
+            window.addEventListener('load', function() {
+                window.hideLoading();
+            });
+
+            // مخفی کردن Loading در صورت خطا
+            window.addEventListener('error', function() {
+                window.hideLoading();
+            });
+
+            // مخفی کردن Loading در صورت navigate شدن (برای جلوگیری از نمایش loading در صفحه جدید)
+            window.addEventListener('beforeunload', function() {
+                window.hideLoading();
+            });
+
+            // نمایش Loading برای عملیات چاپ
+            window.addEventListener('beforeprint', function() {
+                window.showLoading('در حال آماده‌سازی برای چاپ...');
+            });
+            window.addEventListener('afterprint', function() {
+                window.hideLoading();
+            });
+
+            // اضافه کردن loading برای دکمه‌های print
+            document.querySelectorAll('button[onclick*="print"], button[onclick*="window.print"]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setTimeout(() => window.showLoading('در حال آماده‌سازی برای چاپ...'), 100);
+                });
+            });
+
+            // نمایش Loading برای عملیات‌های AJAX
+            if (window.XMLHttpRequest) {
+                const originalOpen = XMLHttpRequest.prototype.open;
+                const originalSend = XMLHttpRequest.prototype.send;
+
+                XMLHttpRequest.prototype.open = function() {
+                    this._url = arguments[1];
+                    return originalOpen.apply(this, arguments);
+                };
+
+                XMLHttpRequest.prototype.send = function() {
+                    if (this._url && (this._url.includes(window.location.hostname) || this._url.startsWith('/'))) {
+                        window.showLoading('در حال پردازش...');
+                        this.addEventListener('loadend', function() {
+                            window.hideLoading();
+                        });
+                        this.addEventListener('error', function() {
+                            window.hideLoading();
+                        });
+                    }
+                    return originalSend.apply(this, arguments);
+                };
+            }
+
+            // نمایش Loading برای fetch requests
+            if (window.fetch) {
+                const originalFetch = window.fetch;
+                window.fetch = function() {
+                    const url = arguments[0];
+                    if (url && (typeof url === 'string' && (url.includes(window.location.hostname) || url.startsWith('/')))) {
+                        window.showLoading('در حال پردازش...');
+                        return originalFetch.apply(this, arguments)
+                            .finally(function() {
+                                window.hideLoading();
+                            });
+                    }
+                    return originalFetch.apply(this, arguments);
+                };
+            }
+        });
+    </script>
+
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 700, once: true, offset: 8, easing: 'ease-out' });
+
+        // Hamburger Menu Functions
+        function toggleHamburgerMenu() {
+            const menu = document.getElementById('hamburgerMenu');
+            const overlay = document.getElementById('menuOverlay');
+            const btn = document.getElementById('hamburgerBtn');
+            const btnClose = document.getElementById('hamburgerBtnClose');
+            
+            menu.classList.toggle('open');
+            overlay.classList.toggle('active');
+            btn.classList.toggle('active');
+            
+            // Prevent body scroll when menu is open
+            if (menu.classList.contains('open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Toggle Submenu
+        function toggleSubmenu(menuId) {
+            const submenu = document.getElementById('submenu-' + menuId);
+            const arrow = document.getElementById('arrow-' + menuId);
+
+            submenu.classList.toggle('open');
+
+            if (submenu.classList.contains('open')) {
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Persian Calendar
+        let currentTargetInput = null;
+        let currentPersianYear = new Date().getFullYear() - 621;
+        let currentPersianMonth = new Date().getMonth() + 1; // Approximate current Persian month
+        let currentPersianDay = new Date().getDate(); // Current day
+        let isNewInput = false; // Track if input is empty
+        const persianMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+           function toggleCalendar(inputId) {
+            // Wait a bit to ensure DOM is updated
+            setTimeout(function() {
+                currentTargetInput = document.getElementById(inputId);
+                const modal = document.getElementById('persian-calendar-modal');
+
+                if (!currentTargetInput) {
+                    console.error('Input element not found:', inputId);
+                    return;
+                }
+
+                if (!modal) {
+                    console.error('Calendar modal not found');
+                    return;
+                }
+
+
+                // Get Persian date and time from server
+                fetch('/api/persian-datetime/')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            currentPersianYear = data.persian_date.year;
+                            currentPersianMonth = data.persian_date.month;
+                            currentPersianDay = data.persian_date.day;
+                            
+                            // Set current time from server
+                            const currentHour = data.persian_date.hour;
+                            const currentMinute = data.persian_date.minute;
+                            
+                            // Update time inputs in calendar
+                            const hourInput = document.getElementById('calendar-hour');
+                            const minuteInput = document.getElementById('calendar-minute');
+                            if (hourInput) hourInput.value = currentHour.toString().padStart(2, '0');
+                            if (minuteInput) minuteInput.value = currentMinute.toString().padStart(2, '0');
+                            
+                            // Render calendar with server date
+                            renderCalendar();
+                        } else {
+                            console.error('Error getting Persian date from server:', data.error);
+                            // Fallback to client-side calculation
+                            setClientSideDate();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching Persian date:', error);
+                        // Fallback to client-side calculation
+                        setClientSideDate();
+                    });
+                
+                function setClientSideDate() {
+                    // Fallback: Get current Persian date using client-side calculation
+                    const now = new Date();
+                    const gregorianYear = now.getFullYear();
+                    const gregorianMonth = now.getMonth() + 1;
+                    const gregorianDay = now.getDate();
+                    
+                    // Simple conversion (fallback)
+                    let persianYear = gregorianYear - 621;
+                    let persianMonth = gregorianMonth;
+                    let persianDay = gregorianDay;
+                    
+                    // Adjust for Persian calendar
+                    if (gregorianMonth >= 3) {
+                        persianMonth = gregorianMonth - 2;
+                    } else {
+                        persianYear = gregorianYear - 622;
+                        persianMonth = gregorianMonth + 10;
+                    }
+                    
+                    currentPersianYear = persianYear;
+                    currentPersianMonth = persianMonth;
+                    currentPersianDay = persianDay;
+                    
+                    // Set current time
+                    const currentHour = now.getHours();
+                    const currentMinute = now.getMinutes();
+                    
+                    // Update time inputs in calendar
+                    const hourInput = document.getElementById('calendar-hour');
+                    const minuteInput = document.getElementById('calendar-minute');
+                    if (hourInput) hourInput.value = currentHour.toString().padStart(2, '0');
+                    if (minuteInput) minuteInput.value = currentMinute.toString().padStart(2, '0');
+                    
+                    // Render calendar
+                    renderCalendar();
+                }
+                
+                
+                // Check if input has value
+                if (currentTargetInput.value) {
+                    isNewInput = false;
+                } else {
+                    isNewInput = true;
+                }
+                
+
+                renderCalendar();
+                modal.classList.remove('hidden');
+            }, 10);
+        }
+
+        function closeCalendar() {
+            document.getElementById('persian-calendar-modal').classList.add('hidden');
+        }
+
+        function changeMonth(delta) {
+            currentPersianMonth += delta;
+            if (currentPersianMonth > 12) {
+                currentPersianMonth = 1;
+                currentPersianYear++;
+            } else if (currentPersianMonth < 1) {
+                currentPersianMonth = 12;
+                currentPersianYear--;
+            }
+            renderCalendar();
+        }
+
+           function renderCalendar() {
+            document.getElementById('calendar-month').textContent = persianMonths[currentPersianMonth - 1];
+            document.getElementById('calendar-year').textContent = currentPersianYear;
+
+            const daysGrid = document.getElementById('calendar-days');
+            daysGrid.innerHTML = '';
+
+               const daysInMonth = currentPersianMonth <= 6 ? 31 : (currentPersianMonth <= 11 ? 30 : 29);
+               if (currentPersianDay > daysInMonth) {
+                   currentPersianDay = daysInMonth;
+               }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayBtn = document.createElement('button');
+                dayBtn.type = 'button';
+                dayBtn.textContent = day;
+                dayBtn.className = 'p-1.5 text-xs hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg transition-all duration-200 hover:scale-105 font-medium';
+                // Highlight current day if it matches the current Persian day
+                if (day === currentPersianDay) {
+                    dayBtn.className += ' bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg';
+                }
+                dayBtn.onclick = function() {
+                    document.querySelectorAll('#calendar-days button').forEach(b => {
+                        b.classList.remove('bg-gradient-to-r', 'from-blue-600', 'to-purple-600', 'text-white', 'shadow-lg');
+                        b.className = 'p-1.5 text-xs hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg transition-all duration-200 hover:scale-105 font-medium';
+                    });
+                    this.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-purple-600', 'text-white', 'shadow-lg');
+                    currentPersianDay = day;
+                };
+                daysGrid.appendChild(dayBtn);
+            }
+        }
+
+        function selectDate() {
+            const selectedDay = document.querySelector('#calendar-days button.bg-gradient-to-r');
+            if (!selectedDay) {
+                alert('لطفاً یک روز را انتخاب کنید');
+                return;
+            }
+
+            const day = selectedDay.textContent.padStart(2, '0');
+            const month = currentPersianMonth.toString().padStart(2, '0');
+            const hour = document.getElementById('calendar-hour').value.padStart(2, '0');
+            const minute = document.getElementById('calendar-minute').value.padStart(2, '0');
+
+            currentTargetInput.value = `${currentPersianYear}/${month}/${day} ${hour}:${minute}`;
+            closeCalendar();
+        }
+
+        // Close menu on ESC key
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const menu = document.getElementById('hamburgerMenu');
+                if (menu.classList.contains('open')) {
+                    toggleHamburgerMenu();
+                }
+            }
+        });
+
+        // Auto-open active submenu on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Open submenu containing active page
+            const activeItems = document.querySelectorAll('.submenu-item.active');
+            activeItems.forEach(item => {
+                const submenu = item.closest('.submenu');
+                if (submenu) {
+                    const submenuId = submenu.id.replace('submenu-', '');
+                    toggleSubmenu(submenuId);
+                }
+            });
+        });
+
+    </script>
+    <script>
+        // Copy-to-clipboard for elements with .copy-btn
+        document.addEventListener('click', async (e) => {
+            const target = e.target.closest('.copy-btn');
+            if (!target) return;
+            const text = target.getAttribute('data-copy') || '';
+            try {
+                await navigator.clipboard.writeText(text);
+                const original = target.textContent;
+                target.textContent = 'کپی شد!';
+                setTimeout(() => { target.textContent = original; }, 1000);
+            } catch (err) {
+                console.warn('Copy failed', err);
+            }
+        });
+    </script>
+
+    <!-- Persian Calendar Modal -->
+    <div id="persian-calendar-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-4 w-80 max-w-sm mx-4 transform transition-all duration-300 scale-95 hover:scale-100 border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-semibold text-gray-800 dark:text-gray-200 flex items-center">
+                    <svg class="w-4 h-4 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    انتخاب تاریخ
+                </h3>
+                <button type="button" onclick="closeCalendar()" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-3">
+                <div class="flex items-center justify-between mb-2">
+                    <button type="button" onclick="changeMonth(-1)" class="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <div class="text-center bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg px-3 py-1">
+                        <span id="calendar-month" class="text-sm font-bold text-blue-700 dark:text-blue-300"></span>
+                        <span id="calendar-year" class="text-sm font-bold text-purple-700 dark:text-purple-300 mr-1"></span>
+                    </div>
+                    <button type="button" onclick="changeMonth(1)" class="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-7 gap-0.5 mb-1">
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">ش</div>
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">ی</div>
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">د</div>
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">س</div>
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">چ</div>
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">پ</div>
+                    <div class="text-center text-xs font-bold text-gray-500 dark:text-gray-400 py-1">ج</div>
+                </div>
+
+                <div id="calendar-days" class="grid grid-cols-7 gap-0.5 mb-3"></div>
+            </div>
+
+            <div class="flex items-center justify-center space-x-3 space-x-reverse bg-gray-50 dark:bg-gray-700 rounded-lg p-2 mb-3">
+                <div class="flex items-center space-x-1 space-x-reverse">
+                    <label class="text-xs text-gray-600 dark:text-gray-400">ساعت:</label>
+                    <input type="number" id="calendar-hour" min="0" max="23" value="12" class="w-12 px-1 py-0.5 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-center">
+                </div>
+                <div class="flex items-center space-x-1 space-x-reverse">
+                    <label class="text-xs text-gray-600 dark:text-gray-400">دقیقه:</label>
+                    <input type="number" id="calendar-minute" min="0" max="59" value="0" class="w-12 px-1 py-0.5 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-center">
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-2 space-x-reverse">
+                <button type="button" onclick="closeCalendar()" class="px-3 py-1.5 text-xs bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg transition-colors">
+                    انصراف
+                </button>
+                <button type="button" onclick="selectDate()" class="px-3 py-1.5 text-xs bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+                    انتخاب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

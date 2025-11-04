@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if object %}ویرایش کاربر{% else %}افزودن کاربر جدید{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">{% if object %}ویرایش کاربر{% else %}افزودن کاربر جدید{% endif %}</h1>
+                <p class="text-blue-100 text-sm mt-1">{% if object %}ویرایش اطلاعات کاربر{% else %}ثبت کاربر جدید{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- اطلاعات کاربری -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">اطلاعات کاربری</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام کاربری <span class="text-red-500">*</span></label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<p class="mt-1 text-sm text-red-600">{{ form.username.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ایمیل</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.first_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نام خانوادگی</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.last_name.errors.0 }}</p>{% endif %}
+                </div>
+                {% if not object %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">رمز عبور <span class="text-red-500">*</span></label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password1.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تکرار رمز عبور <span class="text-red-500">*</span></label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password2.errors.0 }}</p>{% endif %}
+                </div>
+                {% else %}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">رمز عبور جدید</label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password1.errors.0 }}</p>{% endif %}
+                    <p class="mt-1 text-xs text-gray-500">خالی بگذارید اگر نمی‌خواهید تغییر کند</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">تکرار رمز عبور جدید</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password2.errors.0 }}</p>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- اطلاعات پروفایل -->
+        {% if object and profile_form %}
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">اطلاعات پروفایل</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">شماره تماس</label>
+                    {{ profile_form.phone }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">کد ملی</label>
+                    {{ profile_form.national_id }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">آدرس</label>
+                    {{ profile_form.address }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- دسترسی‌ها -->
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">دسترسی‌ها</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-center">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" class="mr-2 text-sm font-medium text-gray-700 dark:text-gray-300">فعال</label>
+                </div>
+                <div class="flex items-center">
+                    {{ form.is_staff }}
+                    <label for="{{ form.is_staff.id_for_label }}" class="mr-2 text-sm font-medium text-gray-700 dark:text-gray-300">کاربر مدیر</label>
+                </div>
+                <div class="flex items-center">
+                    {{ form.is_superuser }}
+                    <label for="{{ form.is_superuser.id_for_label }}" class="mr-2 text-sm font-medium text-gray-700 dark:text-gray-300">سوپر ادمین</label>
+                </div>
+            </div>
+            <div class="mt-4">
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">گروه‌های کاربری</label>
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 max-h-60 overflow-y-auto">
+                    {% if form.groups.field.queryset %}
+                        {% if object %}
+                            {% for group in form.groups.field.queryset %}
+                                <div class="flex items-center mb-2">
+                                    <input type="checkbox" name="groups" value="{{ group.pk }}" id="group_{{ group.pk }}" 
+                                           {% if group in object.groups.all %}checked{% endif %}
+                                           class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
+                                    <label for="group_{{ group.pk }}" class="mr-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                                        {{ group.name }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            {% for group in form.groups.field.queryset %}
+                                <div class="flex items-center mb-2">
+                                    <input type="checkbox" name="groups" value="{{ group.pk }}" id="group_{{ group.pk }}" 
+                                           class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
+                                    <label for="group_{{ group.pk }}" class="mr-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                                        {{ group.name }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% else %}
+                        <p class="text-sm text-gray-500">هیچ گروهی تعریف نشده است. <a href="{% url 'group_create' %}" class="text-blue-600 hover:underline">ایجاد گروه جدید</a></p>
+                    {% endif %}
+                </div>
+                <p class="mt-1 text-xs text-gray-500">می‌توانید یک یا چند گروه را برای کاربر انتخاب کنید</p>
+            </div>
+        </div>
+
+        <!-- دکمه‌ها -->
+        <div class="flex justify-end space-x-4 space-x-reverse">
+            <a href="{% url 'user_list' %}" class="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 transition">انصراف</a>
+            <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">ذخیره</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,27 @@
+# فایل‌های امنیتی که باید در .gitignore قرار گیرند
+
+# کلیدهای رمزنگاری و SECRET_KEY
+.secret_key
+.encryption_key
+*.key
+*.pem
+
+# لاگ‌ها
+logs/
+*.log
+security.log
+django.log
+
+# متغیرهای محیطی
+.env
+.env.local
+.env.production
+
+# فایل‌های حساس
+db.sqlite3
+*.db
+
+# Backup files
+*.bak
+*.backup
+

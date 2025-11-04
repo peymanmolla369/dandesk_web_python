@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load jalali %}
+
+{% block page_title %}جزئیات مودی{% endblock %}
+{% block page_subtitle %}{{ taxpayer.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Taxpayer Info Card -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-2xl font-bold text-gray-800">اطلاعات مودی</h3>
+            <div class="flex gap-2">
+                <a href="{% url 'taxpayer_update' taxpayer.pk %}" class="bg-primary hover:bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-lg transition">
+                    ✏️ ویرایش
+                </a>
+                <a href="{% url 'taxpayer_delete' taxpayer.pk %}" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                    🗑️ حذف
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">نام</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.name }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">شناسه ملی</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.national_id }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">شماره ثبت</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.registration_no }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">تلفن</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.phone }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">نوع شخص</p>
+                <p class="font-bold text-gray-800">{% if taxpayer.person_type == 'real' %}حقیقی{% else %}حقوقی{% endif %}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">صنف</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.guild|default:"-" }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">ایمیل</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.email|default:"ندارد" }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">تاریخ ثبت</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.created_at|jalali_datetime }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">مشمول ارزش افزوده</p>
+                <p class="font-bold text-gray-800">{% if taxpayer.is_vat_subject %}بله{% else %}خیر{% endif %}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm text-gray-600 mb-1">مشمول لیست حقوق</p>
+                <p class="font-bold text-gray-800">{% if taxpayer.is_payroll_subject %}بله{% else %}خیر{% endif %}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg md:col-span-2">
+                <p class="text-sm text-gray-600 mb-1">حساب mytax</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.mytax_username|default:"-" }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg md:col-span-2">
+                <p class="text-sm text-gray-600 mb-1">آدرس</p>
+                <p class="font-bold text-gray-800">{{ taxpayer.address }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Data -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Performance Declarations -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h4 class="text-xl font-bold text-gray-800 mb-4">اظهارنامه‌های عملکرد</h4>
+            {% if performance_declarations %}
+                <div class="space-y-2">
+                    {% for decl in performance_declarations %}
+                    <div class="p-3 bg-blue-50 rounded-lg">
+                        <p class="font-medium">{{ decl.period_start }} تا {{ decl.period_end }}</p>
+                        <p class="text-sm text-gray-600">وضعیت: {{ decl.get_status_display }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500">ندارد</p>
+            {% endif %}
+        </div>
+
+        <!-- VAT Declarations -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h4 class="text-xl font-bold text-gray-800 mb-4">اظهارنامه‌های ارزش افزوده</h4>
+            {% if vat_declarations %}
+                <div class="space-y-2">
+                    {% for decl in vat_declarations %}
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <p class="font-medium">دوره: {{ decl.period }}</p>
+                        <p class="text-sm text-gray-600">وضعیت: {{ decl.get_status_display }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500">ندارد</p>
+            {% endif %}
+        </div>
+
+        <!-- Objections -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h4 class="text-xl font-bold text-gray-800 mb-4">اعتراضات</h4>
+            {% if objections %}
+                <div class="space-y-2">
+                    {% for obj in objections %}
+                    <div class="p-3 bg-red-50 rounded-lg">
+                        <p class="font-medium">{{ obj.declaration_type }}</p>
+                        <p class="text-sm text-gray-600">وضعیت: {{ obj.get_status_display }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500">ندارد</p>
+            {% endif %}
+        </div>
+
+        <!-- Appointments -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h4 class="text-xl font-bold text-gray-800 mb-4">نوبت‌های اظهارنامه</h4>
+            {% if appointments %}
+                <div class="space-y-2">
+                    {% for app in appointments %}
+                    <div class="p-3 bg-purple-50 rounded-lg">
+                        <p class="font-medium">{{ app.date }} - {{ app.time_slot }}</p>
+                        <p class="text-sm text-gray-600">وضعیت: {{ app.get_status_display }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500">ندارد</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex justify-center">
+        <a href="{% url 'taxpayer_list' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg transition">
+            ← بازگشت به لیست
+        </a>
+    </div>
+</div>
+{% endblock %}
+

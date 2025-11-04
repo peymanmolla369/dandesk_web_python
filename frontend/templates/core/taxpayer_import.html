@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block page_title %}ایمپورت مودیان از Excel{% endblock %}
+{% block page_subtitle %}بارگذاری اطلاعات مودیان از فایل Excel{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-yellow-500 to-amber-600 rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-center">
+            <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-white">ایمپورت مودیان از Excel</h1>
+                <p class="text-yellow-100 text-sm mt-1">بارگذاری اطلاعات مودیان از فایل Excel</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-6 mb-6">
+        <h3 class="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-4 flex items-center">
+            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            راهنمای فرمت فایل Excel
+        </h3>
+        <div class="space-y-2 text-sm text-blue-700 dark:text-blue-300">
+            <p><strong>فرمت مورد نیاز:</strong> فایل Excel باید دارای ستون‌های زیر باشد (از ستون A شروع می‌شود):</p>
+            <ul class="list-disc list-inside space-y-1 mr-4 mt-2">
+                <li><strong>ستون A:</strong> نام و نام خانوادگی</li>
+                <li><strong>ستون B:</strong> کد ملی</li>
+                <li><strong>ستون C:</strong> نام کاربری کد اقتصادی</li>
+                <li><strong>ستون D:</strong> پسورد اقتصادی</li>
+                <li><strong>ستون E:</strong> نام کاربری ارزش افزوده</li>
+                <li><strong>ستون F:</strong> پسورد ارزش افزوده</li>
+                <li><strong>ستون G:</strong> صنف</li>
+                <li><strong>ستون H:</strong> کد اقتصادی</li>
+                <li><strong>ستون I:</strong> توضیحات</li>
+                <li><strong>ستون J:</strong> نام کاربری mytax</li>
+                <li><strong>ستون K:</strong> رمز عبور mytax</li>
+                <li><strong>ستون L:</strong> شماره تلفن همراه</li>
+                <li><strong>ستون M:</strong> مشمول ارزش افزوده (0 = خیر، 1 = بله)</li>
+                <li><strong>ستون N:</strong> مشمول لیست حقوق (0 = خیر، 1 = بله)</li>
+            </ul>
+            <p class="mt-4"><strong>نکته:</strong> ردیف اول فایل باید شامل عنوان ستون‌ها باشد. داده‌ها از ردیف دوم شروع می‌شوند.</p>
+            <p><strong>به‌روزرسانی:</strong> اگر مودی با کد ملی مشابه وجود داشته باشد، اطلاعات آن به‌روزرسانی می‌شود.</p>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-8">
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label for="excel_file" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    انتخاب فایل Excel <span class="text-red-500">*</span>
+                </label>
+                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg hover:border-yellow-500 transition">
+                    <div class="space-y-1 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="flex text-sm text-gray-600 dark:text-gray-400">
+                            <label for="excel_file" class="relative cursor-pointer bg-white dark:bg-gray-700 rounded-md font-medium text-yellow-600 hover:text-yellow-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-yellow-500">
+                                <span>انتخاب فایل</span>
+                                <input id="excel_file" name="excel_file" type="file" accept=".xlsx,.xls" required class="sr-only">
+                            </label>
+                            <p class="pr-1">یا فایل را اینجا بکشید</p>
+                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Excel (.xlsx, .xls) تا 10MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-600">
+                <a href="{% url 'taxpayer_list' %}" class="px-6 py-2 bg-gray-500 hover:bg-gray-600 text-white font-semibold rounded-lg transition">
+                    انصراف
+                </a>
+                <button type="submit" class="px-6 py-2 bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5 inline ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    شروع ایمپورت
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // نمایش نام فایل انتخاب شده
+    document.getElementById('excel_file').addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+            const fileInfo = document.querySelector('.text-xs.text-gray-500');
+            if (fileInfo) {
+                fileInfo.textContent = `فایل انتخاب شده: ${fileName}`;
+                fileInfo.classList.add('text-green-600', 'font-semibold');
+            }
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,620 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}موجودی حساب‌های بانکی{% endblock %}
+{% block page_subtitle %}مشاهده موجودی و تراکنش‌های حساب‌های بانکی{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-blue-600 to-cyan-600 rounded-xl shadow-lg p-6" data-aos="fade-down">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">موجودی حساب‌های بانکی</h1>
+                    <p class="text-blue-100 text-sm mt-1">مشاهده موجودی فعلی و جزئیات حساب‌ها</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'bank_account_list' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                    </svg>
+                    لیست حساب‌ها
+                </a>
+                <a href="{% url 'bank_account_create' %}" class="inline-flex items-center px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"></path>
+                    </svg>
+                    افزودن حساب
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6" data-aos="fade-up">
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border-r-4 border-blue-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">کل حساب‌ها</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ total_accounts_count }}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ active_accounts_count }} حساب فعال</p>
+                </div>
+                <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border-r-4 border-green-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">جمع موجودی اولیه</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ total_initial_balance|format_number_with_commas }}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">ریال</p>
+                </div>
+                <div class="bg-green-100 dark:bg-green-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border-r-4 border-green-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">جمع واریزها</p>
+                    <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ total_deposits|format_number_with_commas }}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">ریال</p>
+                </div>
+                <div class="bg-green-100 dark:bg-green-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border-r-4 border-red-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">جمع برداشت‌ها</p>
+                    <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ total_withdrawals|format_number_with_commas }}</p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">ریال</p>
+                </div>
+                <div class="bg-red-100 dark:bg-red-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border-r-4 border-indigo-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">جمع موجودی فعلی</p>
+                    <p class="text-2xl font-bold {% if total_current_balance >= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                        {{ total_current_balance|format_number_with_commas }}
+                    </p>
+                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">ریال</p>
+                </div>
+                <div class="bg-indigo-100 dark:bg-indigo-900 rounded-full p-3">
+                    <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6" data-aos="fade-up">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-gray-100 flex items-center">
+                <svg class="w-6 h-6 ml-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                نمودارهای تحلیلی
+            </h2>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Pie Chart - موجودی حساب‌ها -->
+            <div class="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-gray-800 dark:to-gray-900 rounded-xl p-6 border border-blue-100 dark:border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 text-center">توزیع موجودی</h3>
+                <div class="relative" style="height: 300px;">
+                    <canvas id="balancePieChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Bar Chart - مقایسه واریز و برداشت -->
+            <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-gray-800 dark:to-gray-900 rounded-xl p-6 border border-green-100 dark:border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 text-center">واریزها و برداشت‌ها</h3>
+                <div class="relative" style="height: 300px;">
+                    <canvas id="depositWithdrawalBarChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Line Chart - موجودی حساب‌ها -->
+            <div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-800 dark:to-gray-900 rounded-xl p-6 border border-purple-100 dark:border-gray-700">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 text-center">مقایسه موجودی حساب‌ها</h3>
+                <div class="relative" style="height: 300px;">
+                    <canvas id="balanceLineChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accounts Balance Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" data-aos="fade-up">
+        {% for item in accounts %}
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
+            <!-- Account Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-cyan-500 p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="bg-white/20 backdrop-blur-sm rounded-full p-2 mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">{{ item.account.bank_name }}</h3>
+                            <p class="text-sm text-blue-100">{{ item.account.account_name }}</p>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        {% if item.account.is_active %}
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full bg-green-500/30 text-white">فعال</span>
+                        {% else %}
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-500/30 text-white">غیرفعال</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Details -->
+            <div class="p-6 space-y-4">
+                <!-- Account Number -->
+                <div class="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-600">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">شماره حساب</span>
+                    <span class="text-sm font-mono font-semibold text-gray-900 dark:text-gray-100" dir="ltr">{{ item.account.account_number }}</span>
+                </div>
+
+                <!-- IBAN (if available) -->
+                {% if item.account.iban %}
+                <div class="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-600">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">شماره شبا</span>
+                    <span class="text-sm font-mono text-gray-900 dark:text-gray-100" dir="ltr">
+                        {% with last4=item.account.iban|slice:"-4:" %}
+                            IR••••••••••••••{{ last4 }}
+                        {% endwith %}
+                    </span>
+                </div>
+                {% endif %}
+
+                <!-- Initial Balance -->
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">موجودی اولیه</span>
+                        <span class="text-lg font-bold text-gray-900 dark:text-gray-100" dir="ltr">{{ item.initial_balance|format_number_with_commas }}</span>
+                    </div>
+                    <div class="text-xs text-gray-500 dark:text-gray-500">ریال</div>
+                </div>
+
+                <!-- Total Deposits -->
+                <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-green-600 dark:text-green-400">کل واریزها</span>
+                        <span class="text-lg font-bold text-green-700 dark:text-green-300" dir="ltr">{{ item.total_deposits|format_number_with_commas }}</span>
+                    </div>
+                    <div class="text-xs text-green-500 dark:text-green-400">ریال (درآمدها)</div>
+                </div>
+
+                <!-- Total Withdrawals -->
+                <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-red-600 dark:text-red-400">کل برداشت‌ها</span>
+                        <span class="text-lg font-bold text-red-700 dark:text-red-300" dir="ltr">{{ item.total_withdrawals|format_number_with_commas }}</span>
+                    </div>
+                    <div class="text-xs text-red-500 dark:text-red-400">ریال (هزینه‌ها)</div>
+                </div>
+
+                <!-- Current Balance -->
+                <div class="bg-gradient-to-r {% if item.current_balance >= 0 %}from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20{% else %}from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20{% endif %} rounded-lg p-4 border-2 {% if item.current_balance >= 0 %}border-green-500{% else %}border-red-500{% endif %}">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium {% if item.current_balance >= 0 %}text-green-700 dark:text-green-400{% else %}text-red-700 dark:text-red-400{% endif %}">
+                            موجودی فعلی
+                        </span>
+                        <span class="text-2xl font-bold {% if item.current_balance >= 0 %}text-green-800 dark:text-green-300{% else %}text-red-800 dark:text-red-300{% endif %}" dir="ltr">
+                            {{ item.current_balance|format_number_with_commas }}
+                        </span>
+                    </div>
+                    <div class="text-xs {% if item.current_balance >= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">ریال</div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2 pt-4">
+                    <a href="{% url 'bank_account_update' item.account.pk %}" class="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-center rounded-lg transition text-sm font-medium">
+                        <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        ویرایش
+                    </a>
+                    <a href="{% url 'bank_account_list' %}" class="flex-1 px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white text-center rounded-lg transition text-sm font-medium">
+                        <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                        جزئیات
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-2 bg-white dark:bg-gray-700 rounded-xl shadow-md p-12 text-center">
+            <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z"></path>
+            </svg>
+            <p class="text-gray-500 dark:text-gray-400 text-lg mb-2">حسابی ثبت نشده است</p>
+            <p class="text-gray-400 dark:text-gray-500 text-sm mb-6">برای شروع، یک حساب بانکی جدید اضافه کنید</p>
+            <a href="{% url 'bank_account_create' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition">
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12m6-6H6"></path>
+                </svg>
+                افزودن حساب جدید
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // داده‌های حساب‌ها از Django
+    const accountsData = [
+        {% for item in accounts %}
+        {
+            name: "{{ item.account.bank_name|escapejs }}",
+            accountName: "{{ item.account.account_name|escapejs }}",
+            initialBalance: {{ item.initial_balance|default:0 }},
+            totalDeposits: {{ item.total_deposits|default:0 }},
+            totalWithdrawals: {{ item.total_withdrawals|default:0 }},
+            currentBalance: {{ item.current_balance|default:0 }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    // بررسی اینکه آیا داده وجود دارد
+    if (accountsData.length === 0) {
+        const chartSection = document.querySelector('.bg-white.rounded-xl.shadow-md.p-6');
+        if (chartSection) {
+            chartSection.innerHTML = `
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <p class="text-gray-500 dark:text-gray-400 text-lg">برای نمایش نمودارها حداقل یک حساب بانکی نیاز است</p>
+                </div>
+            `;
+        }
+        return;
+    }
+
+    // رنگ‌های زیبا و متنوع
+    const colors = [
+        '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6',
+        '#06B6D4', '#EC4899', '#14B8A6', '#F97316', '#6366F1'
+    ];
+
+    // تابع فرمت اعداد
+    function formatNumber(num) {
+        return new Intl.NumberFormat('fa-IR').format(Math.round(num));
+    }
+
+    // نمودار دایره‌ای - توزیع موجودی
+    const pieCtx = document.getElementById('balancePieChart');
+    if (pieCtx && accountsData.length > 0) {
+        const pieData = accountsData.map(item => Math.max(0, item.currentBalance));
+        const pieLabels = accountsData.map(item => item.name);
+        
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: pieLabels,
+                datasets: [{
+                    data: pieData,
+                    backgroundColor: colors.slice(0, pieData.length),
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true,
+                            font: {
+                                size: 12,
+                                family: 'Vazir, sans-serif'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = formatNumber(context.parsed);
+                                return label + ': ' + value + ' ریال';
+                            }
+                        },
+                        rtl: true,
+                        padding: 12,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: {
+                            size: 14,
+                            family: 'Vazir, sans-serif'
+                        },
+                        bodyFont: {
+                            size: 12,
+                            family: 'Vazir, sans-serif'
+                        }
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 2000,
+                        easing: 'easeOutQuart',
+                        onProgress: function(animation) {
+                            // انیمیشن روان
+                        },
+                        onComplete: function(animation) {
+                            // پس از تکمیل انیمیشن
+                        }
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // نمودار میله‌ای - مقایسه واریز و برداشت
+    const barCtx = document.getElementById('depositWithdrawalBarChart');
+    if (barCtx && accountsData.length > 0) {
+        const barLabels = accountsData.map(item => item.name.length > 15 ? item.name.substring(0, 15) + '...' : item.name);
+        const depositsData = accountsData.map(item => item.totalDeposits);
+        const withdrawalsData = accountsData.map(item => item.totalWithdrawals);
+        
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: barLabels,
+                datasets: [
+                    {
+                        label: 'واریزها',
+                        data: depositsData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: '#10B981',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    },
+                    {
+                        label: 'برداشت‌ها',
+                        data: withdrawalsData,
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        borderColor: '#EF4444',
+                        borderWidth: 2,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15,
+                            font: {
+                                size: 12,
+                                family: 'Vazir, sans-serif'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                const value = formatNumber(context.parsed.y);
+                                return label + ': ' + value + ' ریال';
+                            }
+                        },
+                        rtl: true,
+                        padding: 12,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)'
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 10,
+                                family: 'Vazir, sans-serif'
+                            },
+                            maxRotation: 45,
+                            minRotation: 45
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return formatNumber(value);
+                            },
+                            font: {
+                                size: 10,
+                                family: 'Vazir, sans-serif'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // نمودار خطی - مقایسه موجودی حساب‌ها
+    const lineCtx = document.getElementById('balanceLineChart');
+    if (lineCtx && accountsData.length > 0) {
+        const lineLabels = accountsData.map(item => item.name.length > 10 ? item.name.substring(0, 10) + '...' : item.name);
+        const initialData = accountsData.map(item => item.initialBalance);
+        const currentData = accountsData.map(item => item.currentBalance);
+        
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: lineLabels,
+                datasets: [
+                    {
+                        label: 'موجودی اولیه',
+                        data: initialData,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#3B82F6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    },
+                    {
+                        label: 'موجودی فعلی',
+                        data: currentData,
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#10B981',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15,
+                            font: {
+                                size: 12,
+                                family: 'Vazir, sans-serif'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                const value = formatNumber(context.parsed.y);
+                                return label + ': ' + value + ' ریال';
+                            }
+                        },
+                        rtl: true,
+                        padding: 12,
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)'
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 10,
+                                family: 'Vazir, sans-serif'
+                            },
+                            maxRotation: 45,
+                            minRotation: 45
+                        },
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return formatNumber(value);
+                            },
+                            font: {
+                                size: 10,
+                                family: 'Vazir, sans-serif'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}جزئیات حقوق{% endblock %}
+{% block page_subtitle %}{{ salary.user.get_full_name|default:salary.user.username }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Salary Info Card -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-200">اطلاعات حقوق</h3>
+            <div class="flex gap-2">
+                <form method="post" action="{% url 'user_salary_recalculate' salary.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition">بازمحاسبه</button>
+                </form>
+                <a href="{% url 'user_salary_list' %}" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition">
+                    بازگشت
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">کاربر</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ salary.user.get_full_name|default:salary.user.username }}</p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">دوره</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ salary.period_start|jalali_date:"%Y/%m/%d" }} تا {{ salary.period_end|jalali_date:"%Y/%m/%d" }}</p>
+            </div>
+            <div class="p-4 bg-blue-50 dark:bg-blue-900 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">کل درآمد</p>
+                <p class="font-bold text-blue-600 dark:text-blue-400 text-xl">{{ salary.total_income|floatformat:0|format_number_with_commas }} ریال</p>
+            </div>
+            <div class="p-4 bg-purple-50 dark:bg-purple-900 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">کل کمیسیون</p>
+                <p class="font-bold text-purple-600 dark:text-purple-400 text-xl">{{ salary.total_commission|floatformat:0|format_number_with_commas }} ریال</p>
+            </div>
+            <div class="p-4 bg-red-50 dark:bg-red-900 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">کسورات</p>
+                <p class="font-bold text-red-600 dark:text-red-400 text-xl">{{ salary.deductions|floatformat:0|format_number_with_commas }} ریال</p>
+            </div>
+            <div class="p-4 bg-yellow-50 dark:bg-yellow-900 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">اضافه واریزی متفرقه</p>
+                <p class="font-bold text-yellow-600 dark:text-yellow-400 text-xl">{{ extra_payments_amount|floatformat:0|format_number_with_commas }} ریال</p>
+            </div>
+            <div class="p-4 bg-green-50 dark:bg-green-900 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">حقوق خالص</p>
+                <p class="font-bold text-green-600 dark:text-green-400 text-2xl">{{ salary.net_salary|floatformat:0|format_number_with_commas }} ریال</p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">وضعیت</p>
+                <p class="font-bold">
+                    {% if salary.status == 'paid' %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">پرداخت‌شده</span>
+                    {% elif salary.status == 'approved' %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">تأیید‌شده</span>
+                    {% elif salary.status == 'calculated' %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">محاسبه‌شده</span>
+                    {% else %}
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-600 dark:text-gray-300">در انتظار</span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="p-4 bg-gray-50 dark:bg-gray-600 rounded-lg">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">تاریخ محاسبه</p>
+                <p class="font-bold text-gray-800 dark:text-gray-100">{{ salary.calculated_at|jalali_datetime:"%Y/%m/%d %H:%M" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Details -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">تفکیک درآمد بر اساس نوع خدمت</h4>
+        {% if payment_details %}
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-800">
+                        <tr>
+                            <th class="px-4 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نوع خدمت</th>
+                            <th class="px-4 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">تعداد</th>
+                            <th class="px-4 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">مبلغ درآمد</th>
+                            <th class="px-4 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">درصد</th>
+                            <th class="px-4 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">مبلغ کمیسیون</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for detail in payment_details %}
+                        <tr>
+                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">{{ detail.service_type.name }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{{ detail.count }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-gray-100">{{ detail.income_amount|floatformat:0|format_number_with_commas }} ریال</td>
+                            <td class="px-4 py-3 text-sm text-purple-600 dark:text-purple-400 font-bold">{{ detail.commission_percentage }}%</td>
+                            <td class="px-4 py-3 text-sm text-green-600 dark:text-green-400 font-bold">{{ detail.commission_amount|floatformat:0|format_number_with_commas }} ریال</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400 text-center py-4">جزئیاتی ثبت نشده است</p>
+        {% endif %}
+    </div>
+
+    <!-- Payments History -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">تاریخچه پرداخت‌ها</h4>
+        {% if payments %}
+            <div class="space-y-3">
+                {% for payment in payments %}
+                <div class="p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200 dark:border-green-700">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-bold text-gray-800 dark:text-gray-100">{{ payment.amount|floatformat:0|format_number_with_commas }} ریال</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">{{ payment.get_payment_method_display }} - {{ payment.payment_date|date:"Y/m/d" }}</p>
+                            {% if payment.reference %}<p class="text-xs text-gray-500 dark:text-gray-400">مرجع: {{ payment.reference }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <a href="{% url 'salary_payment_delete' payment.pk %}" class="inline-flex items-center px-3 py-1.5 text-sm text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg">
+                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                حذف
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 dark:text-gray-400 text-center py-4">پرداختی ثبت نشده است</p>
+        {% endif %}
+    </div>
+
+    <!-- Add Payment Form -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mt-6">
+        <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">ثبت پرداخت جدید</h4>
+        <form method="post">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">مبلغ (ریال)</label>
+                    <input type="text" id="pay_amount" name="pay_amount" placeholder="مثلاً 5,000,000" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">روش پرداخت</label>
+                    <select name="pay_method" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                        <option value="cash">نقدی</option>
+                        <option value="card_to_card">کارت‌به‌کارت</option>
+                        <option value="bank_transfer">واریز بانکی</option>
+                        <option value="cheque">چک</option>
+                        <option value="other">سایر</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">از حساب</label>
+                    <select name="pay_bank_account" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                        <option value="">— انتخاب حساب —</option>
+                        {% for acc in accounts %}
+                        <option value="{{ acc.id }}">{{ acc.bank_name }} - {{ acc.account_number }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">تاریخ پرداخت</label>
+                    <div class="relative">
+                        <input type="text" id="pay_date" name="pay_date" placeholder="1403/01/01 12:00" class="w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                        <button type="button" onclick="toggleCalendar('pay_date')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">شماره مرجع/چک</label>
+                    <input type="text" name="pay_reference" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm text-gray-600 dark:text-gray-300 mb-1">توضیحات</label>
+                    <input type="text" name="pay_notes" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100" placeholder="اختیاری">
+                </div>
+            </div>
+            <div class="flex justify-end mt-4">
+                <button type="submit" class="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg">ثبت پرداخت</button>
+            </div>
+        </form>
+    </div>
+
+    {% if salary.notes %}
+    <div class="bg-yellow-50 dark:bg-yellow-900 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4">
+        <p class="text-sm text-yellow-800 dark:text-yellow-200"><strong>یادداشت:</strong> {{ salary.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function normalizeDigits(input) {
+    if (!input) return '';
+    let s = String(input);
+    s = s.replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+    s = s.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
+    s = s.replace(/[\,\u066C\u066B]/g, '');
+    return s;
+}
+function formatMoneyOnInput(el) {
+    const raw = normalizeDigits(el.value).replace(/[^\d]/g, '');
+    el.value = raw ? Number(raw).toLocaleString('en-US') : '';
+}
+document.addEventListener('DOMContentLoaded', function(){
+    const amt = document.getElementById('pay_amount');
+    if (amt) {
+        amt.addEventListener('input', ()=>formatMoneyOnInput(amt));
+        amt.addEventListener('blur', ()=>formatMoneyOnInput(amt));
+    }
+    const form = document.querySelector('form[method="post"]');
+    if (form) {
+        form.addEventListener('submit', function(){
+            if (amt && amt.value) amt.value = normalizeDigits(amt.value);
+        });
+    }
+});
+</script>
+{% endblock %}
+

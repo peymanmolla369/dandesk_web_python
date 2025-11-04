@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block page_title %}نوبت‌های اظهارنامه{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl shadow-md p-6">
+    <div class="flex items-center justify-between mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">لیست نوبت‌های اظهارنامه</h3>
+        <a href="{% url 'appointment_create' %}" class="bg-primary hover:bg-yellow-500 text-gray-800 font-bold py-2 px-6 rounded-lg transition shadow">
+            ➕ ثبت نوبت جدید
+        </a>
+    </div>
+
+    <div class="mb-6 flex gap-2">
+        <a href="{% url 'appointment_list' %}" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if not request.GET.status %}bg-primary{% endif %}">همه</a>
+        <a href="?status=scheduled" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'scheduled' %}bg-primary{% endif %}">زمان‌بندی شده</a>
+        <a href="?status=completed" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'completed' %}bg-primary{% endif %}">انجام شده</a>
+        <a href="?status=cancelled" class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 {% if request.GET.status == 'cancelled' %}bg-primary{% endif %}">لغو شده</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for appointment in appointments %}
+        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+            <div class="flex items-start justify-between mb-3">
+                <div class="text-3xl">📅</div>
+                <span class="px-2 py-1 rounded-full text-xs font-medium
+                    {% if appointment.status == 'scheduled' %}bg-blue-200 text-blue-800
+                    {% elif appointment.status == 'completed' %}bg-green-200 text-green-800
+                    {% elif appointment.status == 'cancelled' %}bg-red-200 text-red-800
+                    {% endif %}">
+                    {{ appointment.get_status_display }}
+                </span>
+            </div>
+            <h4 class="font-bold text-gray-800 mb-2">{{ appointment.taxpayer.name }}</h4>
+            <p class="text-sm text-gray-600">📆 {{ appointment.date }}</p>
+            <p class="text-sm text-gray-600">⏰ {{ appointment.time_slot }}</p>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-8 text-gray-500">
+            هیچ نوبتی ثبت نشده است.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

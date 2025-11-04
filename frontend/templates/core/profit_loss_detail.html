@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% load payment_filters %}
+
+{% block page_title %}جزئیات گزارش سود و زیان{% endblock %}
+{% block page_subtitle %}{{ report.title }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">{{ report.title }}</h1>
+                    <p class="text-green-100 text-sm mt-1">
+                        {{ report.period_start|jalali_date }} تا {{ report.period_end|jalali_date }}
+                    </p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a href="{% url 'profit_loss_list' %}" class="px-6 py-3 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-semibold rounded-xl transition">
+                    بازگشت
+                </a>
+                <a href="{% url 'profit_loss_print' report.pk %}" target="_blank" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition">
+                    🖨️ چاپ گزارش
+                </a>
+                {% if perms.core.delete_profitlossreport %}
+                <a href="{% url 'profit_loss_delete' report.pk %}" class="px-6 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition">
+                    حذف
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Income Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-6 pb-3 border-b border-gray-200 dark:border-gray-600">
+            💰 درآمدها
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">اظهارنامه عملکرد</p>
+                <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {{ report.performance_income|format_number_with_commas }} ریال
+                </p>
+            </div>
+            <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">اظهارنامه ارزش افزوده</p>
+                <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {{ report.vat_income|format_number_with_commas }} ریال
+                </p>
+            </div>
+            <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">خدمات اینترنتی</p>
+                <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {{ report.service_income|format_number_with_commas }} ریال
+                </p>
+            </div>
+            <div class="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">باربرگ</p>
+                <p class="text-2xl font-bold text-green-600 dark:text-green-400">
+                    {{ report.waybill_income|format_number_with_commas }} ریال
+                </p>
+            </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-gray-200 dark:border-gray-600">
+            <div class="flex justify-between items-center">
+                <span class="text-lg font-semibold text-gray-700 dark:text-gray-300">کل درآمد:</span>
+                <span class="text-3xl font-bold text-green-600 dark:text-green-400">
+                    {{ report.total_income|format_number_with_commas }} ریال
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expenses Section -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-6 pb-3 border-b border-gray-200 dark:border-gray-600">
+            💳 هزینه‌ها
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">هزینه‌های ثبت شده</p>
+                <p class="text-2xl font-bold text-red-600 dark:text-red-400">
+                    {{ report.cost_expenses|format_number_with_commas }} ریال
+                </p>
+            </div>
+            <div class="bg-red-50 dark:bg-red-900/20 rounded-lg p-4">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">هزینه‌های حقوق</p>
+                <p class="text-2xl font-bold text-red-600 dark:text-red-400">
+                    {{ report.salary_expenses|format_number_with_commas }} ریال
+                </p>
+            </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-gray-200 dark:border-gray-600">
+            <div class="flex justify-between items-center">
+                <span class="text-lg font-semibold text-gray-700 dark:text-gray-300">کل هزینه‌ها:</span>
+                <span class="text-3xl font-bold text-red-600 dark:text-red-400">
+                    {{ report.total_expenses|format_number_with_commas }} ریال
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profit/Loss Summary -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 mb-6">
+        <div class="text-center">
+            <h2 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">نتیجه نهایی</h2>
+            <div class="inline-block px-8 py-6 rounded-xl {% if report.profit_loss >= 0 %}bg-green-100 dark:bg-green-900/30{% else %}bg-red-100 dark:bg-red-900/30{% endif %}">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    {% if report.profit_loss >= 0 %}سود خالص{% else %}زیان خالص{% endif %}
+                </p>
+                <p class="text-4xl font-bold {% if report.profit_loss >= 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">
+                    {{ report.profit_loss|format_number_with_commas }} ریال
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info -->
+    {% if report.notes %}
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">یادداشت‌ها</h3>
+        <p class="text-gray-600 dark:text-gray-400">{{ report.notes }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Meta Info -->
+    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mt-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div>
+                <span class="text-gray-600 dark:text-gray-400">ایجادکننده:</span>
+                <span class="text-gray-900 dark:text-gray-100 mr-2">{{ report.created_by.get_full_name|default:report.created_by.username }}</span>
+            </div>
+            <div>
+                <span class="text-gray-600 dark:text-gray-400">تاریخ ایجاد:</span>
+                <span class="text-gray-900 dark:text-gray-100 mr-2">{{ report.created_at|jalali_date }}</span>
+            </div>
+            <div>
+                <span class="text-gray-600 dark:text-gray-400">وضعیت:</span>
+                <span class="px-2 py-1 text-xs font-semibold rounded-full {% if report.status == 'final' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                    {% if report.status == 'final' %}نهایی{% else %}پیش‌نویس{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

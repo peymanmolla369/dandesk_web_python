@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load payment_filters %}
+{% load jalali %}
+
+{% block page_title %}لیست تعریف خدمات{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-lg p-6 mb-6" data-aos="fade-down">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-3 mr-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">لیست تعریف خدمات</h1>
+                    <p class="text-blue-100 text-sm mt-1">مدیریت تعریف خدمات اینترنتی</p>
+                </div>
+            </div>
+            <a href="{% url 'service_definition_create' %}" class="px-6 py-3 bg-white/20 hover:bg-white/30 text-white font-semibold rounded-lg transition backdrop-blur-sm">
+                + افزودن خدمت جدید
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6" data-aos="fade-up">
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center">
+                <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-3 ml-4">
+                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">کل خدمات</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ service_definitions|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center">
+                <div class="bg-green-100 dark:bg-green-900 rounded-full p-3 ml-4">
+                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">خدمات فعال</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {% for service in service_definitions %}
+                            {% if service.is_active %}{{ forloop.counter0|add:1 }}{% endif %}
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center">
+                <div class="bg-red-100 dark:bg-red-900 rounded-full p-3 ml-4">
+                    <svg class="w-6 h-6 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">خدمات غیرفعال</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {% for service in service_definitions %}
+                            {% if not service.is_active %}{{ forloop.counter0|add:1 }}{% endif %}
+                        {% endfor %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md p-6 border border-gray-200 dark:border-gray-600">
+            <div class="flex items-center">
+                <div class="bg-purple-100 dark:bg-purple-900 rounded-full p-3 ml-4">
+                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-600 dark:text-gray-400">میانگین قیمت</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        {% if service_definitions %}
+                            {% for service in service_definitions %}
+                                {% if forloop.first %}{{ service.base_price|add_commas }}{% endif %}
+                            {% endfor %}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services List -->
+    <div class="bg-white dark:bg-gray-700 rounded-xl shadow-md border border-gray-200 dark:border-gray-600" data-aos="fade-up">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-600">
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200">لیست خدمات</h2>
+        </div>
+
+        {% if service_definitions %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-600">
+                    <tr>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">نام خدمت</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">توضیحات</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">قیمت پایه</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">وضعیت</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">تاریخ ایجاد</th>
+                        <th class="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-300">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for service in service_definitions %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">{{ service.name }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">{{ service.description|truncatechars:50 }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">{{ service.base_price|add_commas }} ریال</td>
+                        <td class="px-6 py-4">
+                            {% if service.is_active %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                                    فعال
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                                    غیرفعال
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">{{ service.created_at|jalali_datetime }}</td>
+                        <td class="px-6 py-4 text-sm font-medium">
+                            <div class="flex space-x-2 space-x-reverse">
+                                <a href="{% url 'service_definition_update' service.pk %}" class="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300">ویرایش</a>
+                                <a href="{% url 'service_definition_delete' service.pk %}" class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">حذف</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">هیچ خدمتی تعریف نشده</h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">برای شروع، یک خدمت جدید تعریف کنید.</p>
+            <div class="mt-6">
+                <a href="{% url 'service_definition_create' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    افزودن خدمت جدید
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
